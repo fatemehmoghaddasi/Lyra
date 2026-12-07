@@ -1,6 +1,6 @@
 package com.example.lyra.di
 
-import com.example.lyra.domain.PlaybackRepository
+import com.example.lyra.domain.repository.PlaybackRepository
 import com.example.lyra.playback.PlaybackRepositoryImpl
 import dagger.Binds
 import dagger.Module

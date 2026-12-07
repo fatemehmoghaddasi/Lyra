@@ -1,4 +1,4 @@
-package com.example.lyra.domain
+package com.example.lyra.domain.repository
 
 import com.example.data.model.Music
 import com.example.lyra.playback.PlaybackState
@@ -24,4 +24,3 @@ interface PlaybackRepository {
 
     fun refreshProgress()
 }
-

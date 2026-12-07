@@ -6,7 +6,7 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.example.data.model.Music
-import com.example.lyra.domain.PlaybackRepository
+import com.example.lyra.domain.repository.PlaybackRepository
 import com.example.lyra.mappers.toMediaItem
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
