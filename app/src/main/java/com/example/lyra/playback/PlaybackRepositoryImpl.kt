@@ -132,5 +132,12 @@ class PlaybackRepositoryImpl @Inject constructor(
             duration = player.duration.coerceAtLeast(0L)
         )
     }
+
+    override fun refreshProgress() {
+        controller?.let { player ->
+            updatePlaybackState(player)
+        }
+    }
 }
+
 

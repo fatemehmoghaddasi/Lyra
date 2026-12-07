@@ -21,4 +21,7 @@ interface PlaybackRepository {
     fun previous()
 
     fun seekTo(position: Long)
+
+    fun refreshProgress()
 }
+
