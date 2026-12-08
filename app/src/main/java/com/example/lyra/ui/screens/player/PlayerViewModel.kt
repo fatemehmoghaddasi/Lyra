@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
@@ -85,7 +85,7 @@ class PlayerViewModel @Inject constructor(
                     playbackRepository.refreshProgress()
                 }
 
-                delay(500.seconds)
+                delay(500.milliseconds)
             }
         }
     }

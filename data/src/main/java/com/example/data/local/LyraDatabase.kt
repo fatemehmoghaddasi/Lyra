@@ -1,0 +1,15 @@
+package com.example.data.local
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import com.example.data.local.entity.FavoriteEntity
+
+@Database(
+    entities = [FavoriteEntity::class],
+    version = 1,
+    exportSchema = false
+)
+abstract class LyraDatabase : RoomDatabase() {
+    abstract fun favoriteDao(): FavoriteDao
+
+}

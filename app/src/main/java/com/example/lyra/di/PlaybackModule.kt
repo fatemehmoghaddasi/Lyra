@@ -1,5 +1,7 @@
 package com.example.lyra.di
 
+import com.example.lyra.domain.repository.MusicRepository
+import com.example.lyra.domain.repository.MusicRepositoryImpl
 import com.example.lyra.domain.repository.PlaybackRepository
 import com.example.lyra.playback.PlaybackRepositoryImpl
 import dagger.Binds
@@ -16,4 +18,11 @@ abstract class PlaybackModule {
     abstract fun bindsPlaybackRepository(
         playbackRepository: PlaybackRepositoryImpl
     ): PlaybackRepository
+
+
+    @Binds
+    @Singleton
+    abstract fun bindMusicRepository(
+        implementation: MusicRepositoryImpl
+    ): MusicRepository
 }
