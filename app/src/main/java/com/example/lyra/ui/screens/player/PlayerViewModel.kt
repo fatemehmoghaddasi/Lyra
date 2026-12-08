@@ -2,6 +2,8 @@ package com.example.lyra.ui.screens.player
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.model.Music
+import com.example.lyra.domain.repository.FavoriteRepository
 import com.example.lyra.domain.repository.MusicRepository
 import com.example.lyra.domain.repository.PlaybackRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -17,7 +19,8 @@ import kotlin.time.Duration.Companion.milliseconds
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
     private val playbackRepository: PlaybackRepository,
-    private val musicRepository: MusicRepository
+    private val musicRepository: MusicRepository,
+    private val favoriteRepository: FavoriteRepository
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<PlayerUiState> = MutableStateFlow(PlayerUiState())
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
@@ -27,6 +30,7 @@ class PlayerViewModel @Inject constructor(
         observePlaybackState()
         connectToPlayer()
         observeProgress()
+        observeFavoriteMusics()
     }
 
     private fun loadMusics() {
@@ -90,6 +94,16 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    private fun observeFavoriteMusics() {
+        viewModelScope.launch {
+            favoriteRepository.getAllFavorites().collect { favorites ->
+                _uiState.update {
+                    it.copy(favoriteMusics = favorites)
+                }
+            }
+        }
+    }
+
     fun onSongSelected(songId: String) {
 
         val musics = _uiState.value.musics
@@ -104,6 +118,20 @@ class PlayerViewModel @Inject constructor(
             musics = musics,
             startIndex = index
         )
+    }
+
+    fun onFavoriteClick(music: Music) {
+        viewModelScope.launch {
+            val isFavorite = _uiState.value.favoriteMusics.any {
+                it.id == music.id
+            }
+
+            if (isFavorite) {
+                favoriteRepository.deleteFavorite(music)
+            } else {
+                favoriteRepository.insertFavorite(music)
+            }
+        }
     }
 
     fun onPlayPauseClick() {
@@ -130,4 +158,5 @@ class PlayerViewModel @Inject constructor(
         }
     }
 }
+
 

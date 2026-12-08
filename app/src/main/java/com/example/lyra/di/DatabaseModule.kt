@@ -3,6 +3,7 @@ package com.example.lyra.di
 import android.content.Context
 import androidx.room.Room
 import com.example.data.local.LyraDatabase
+import com.example.data.migration.MIGRATION_1_2
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,6 +23,9 @@ class DatabaseModule {
             context,
             LyraDatabase::class.java,
             "lyra_db"
-        ).build()
+        )
+            .addMigrations(MIGRATION_1_2)
+            .build()
     }
 }
+
