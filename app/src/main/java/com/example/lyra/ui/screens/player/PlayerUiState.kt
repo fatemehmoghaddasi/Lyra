@@ -6,6 +6,7 @@ import com.example.lyra.playback.PlaybackState
 data class PlayerUiState(
     val musics: List<Music> = emptyList(),
     val favoriteMusics: List<Music> = emptyList(),
+    val recentlyPlayedMusics: List<Music> = emptyList(),
     val playbackState: PlaybackState = PlaybackState(),
     val isConnecting: Boolean = true,
     val isConnected: Boolean = false,

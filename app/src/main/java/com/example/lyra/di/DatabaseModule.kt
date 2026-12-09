@@ -3,6 +3,7 @@ package com.example.lyra.di
 import android.content.Context
 import androidx.room.Room
 import com.example.data.local.LyraDatabase
+import com.example.data.local.RecentlyPlayedDao
 import com.example.data.migration.MIGRATION_1_2
 import dagger.Module
 import dagger.Provides
@@ -27,5 +28,14 @@ class DatabaseModule {
             .addMigrations(MIGRATION_1_2)
             .build()
     }
+
+    @Provides
+    @Singleton
+    fun provideRecentlyPlayedDao(
+        database: LyraDatabase
+    ): RecentlyPlayedDao {
+        return database.recentlyPlayedDao()
+    }
 }
+
 

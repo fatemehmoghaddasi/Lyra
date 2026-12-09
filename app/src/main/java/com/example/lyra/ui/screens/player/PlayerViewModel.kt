@@ -3,6 +3,7 @@ package com.example.lyra.ui.screens.player
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.model.Music
+import com.example.lyra.domain.RecentlyPlayedRepository
 import com.example.lyra.domain.repository.FavoriteRepository
 import com.example.lyra.domain.repository.MusicRepository
 import com.example.lyra.domain.repository.PlaybackRepository
@@ -20,10 +21,13 @@ import kotlin.time.Duration.Companion.milliseconds
 class PlayerViewModel @Inject constructor(
     private val playbackRepository: PlaybackRepository,
     private val musicRepository: MusicRepository,
-    private val favoriteRepository: FavoriteRepository
+    private val favoriteRepository: FavoriteRepository,
+    private val recentlyPlayedRepository: RecentlyPlayedRepository
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<PlayerUiState> = MutableStateFlow(PlayerUiState())
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
+
+    private var lastSavedMusicId: String? = null
 
     init {
         loadMusics()
@@ -31,6 +35,7 @@ class PlayerViewModel @Inject constructor(
         connectToPlayer()
         observeProgress()
         observeFavoriteMusics()
+        observeRecentlyPlayed()
     }
 
     private fun loadMusics() {
@@ -48,6 +53,16 @@ class PlayerViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(playbackState = state)
                 }
+                state.currentMusic?.let { music ->
+                    if (lastSavedMusicId != music.id) {
+                        lastSavedMusicId = music.id
+
+                        viewModelScope.launch {
+                            recentlyPlayedRepository.addRecentlyPlayed(music)
+                        }
+                    }
+                }
+
             }
         }
     }
@@ -104,6 +119,21 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    private fun observeRecentlyPlayed() {
+        viewModelScope.launch {
+            recentlyPlayedRepository.getRecentlyPlayed().collect { musics ->
+                _uiState.update {
+                    it.copy(recentlyPlayedMusics = musics)
+                }
+            }
+        }
+    }
+    fun clearRecentlyPlayed() {
+        viewModelScope.launch {
+            recentlyPlayedRepository.clearRecentlyPlayed()
+        }
+    }
+
     fun onSongSelected(songId: String) {
 
         val musics = _uiState.value.musics
@@ -118,6 +148,7 @@ class PlayerViewModel @Inject constructor(
             musics = musics,
             startIndex = index
         )
+
     }
 
     fun onFavoriteClick(music: Music) {
@@ -158,5 +189,6 @@ class PlayerViewModel @Inject constructor(
         }
     }
 }
+
 
 

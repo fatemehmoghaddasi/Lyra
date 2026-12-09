@@ -10,7 +10,7 @@ import com.example.data.local.entity.RecentlyPlayedEntity
         FavoriteEntity::class,
         RecentlyPlayedEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class LyraDatabase : RoomDatabase() {
