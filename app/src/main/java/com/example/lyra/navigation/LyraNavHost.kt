@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.example.lyra.ui.screens.SplashScreen
+import com.example.lyra.ui.screens.artist.ArtistDetailScreen
 import com.example.lyra.ui.screens.home.HomeScreen
 import com.example.lyra.ui.screens.player.PlayerScreen
 import kotlinx.serialization.Serializable
@@ -33,7 +34,10 @@ fun LyraNavHost(
         }
         composable<HomeRoute> {
              HomeScreen(
-                 onMusicClick = {navController.navigate(PlayerRoute)}
+                 onMusicClick = {navController.navigate(PlayerRoute)},
+                 onArtistClick = { artistId ->
+                     navController.navigate(ArtistDetailRoute(artistId))
+                 }
              )
         }
         composable<FavoritesRoute> {
@@ -44,6 +48,10 @@ fun LyraNavHost(
         }
         composable<ArtistDetailRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<ArtistDetailRoute>()
+            ArtistDetailScreen(
+                artistId = route.artistId,
+                onMusicClick = {}
+            )
         }
         composable<LibraryRoute>{
             //LibraryScreen()

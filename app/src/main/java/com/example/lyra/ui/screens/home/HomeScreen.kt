@@ -51,6 +51,7 @@ import com.example.lyra.ui.screens.player.PlayerViewModel
 @Composable
 fun HomeScreen(
     onMusicClick: () -> Unit,
+    onArtistClick : (String) -> Unit,
     artistViewModel: ArtistViewModel = hiltViewModel(),
     playerViewModel: PlayerViewModel = hiltViewModel()
 
@@ -74,7 +75,6 @@ fun HomeScreen(
                 )
             )
     ) {
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -137,6 +137,9 @@ fun HomeScreen(
                 }
 
                 Column(
+                    modifier = Modifier.clickable {
+                        onArtistClick(artist.id)
+                    },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
 

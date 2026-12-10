@@ -9,10 +9,10 @@ class ArtistRepositoryImpl @Inject constructor() : ArtistRepository {
         return listOf(
 
             Artist(
-                id = "eminem",
+                id = "eminem1",
                 name = "Eminem",
                 imageName = "eminem1",
-                musics = sampleMusics.filter { it.artist == "Eminem1" }
+                musics = sampleMusics.filter { it.artist == "Eminem" }
             ),
             Artist(
                 id = "adele",
