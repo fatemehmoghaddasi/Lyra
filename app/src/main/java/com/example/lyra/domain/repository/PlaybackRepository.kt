@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 interface PlaybackRepository {
     val playbackState: StateFlow<PlaybackState>
 
+    val amplitude: StateFlow<Float>
+
     suspend fun connect()
 
     fun playPlaylist(

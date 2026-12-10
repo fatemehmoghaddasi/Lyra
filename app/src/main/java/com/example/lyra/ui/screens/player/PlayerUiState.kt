@@ -10,5 +10,6 @@ data class PlayerUiState(
     val playbackState: PlaybackState = PlaybackState(),
     val isConnecting: Boolean = true,
     val isConnected: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val amplitude: Float = 0f
 )

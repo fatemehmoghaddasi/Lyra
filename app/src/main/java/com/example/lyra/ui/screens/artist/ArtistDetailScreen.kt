@@ -46,7 +46,7 @@ import com.example.lyra.ui.screens.player.PlayerViewModel
 @Composable
 fun ArtistDetailScreen(
     artistId: String,
-    onMusicClick: () -> Unit,
+    onMusicClick: (String) -> Unit,
     artistViewModel: ArtistViewModel = hiltViewModel(),
     playerViewModel: PlayerViewModel = hiltViewModel()
 ) {
@@ -161,8 +161,7 @@ fun ArtistDetailScreen(
             Button(
                 onClick = {
                     artist.musics.firstOrNull()?.let { music ->
-                        playerViewModel.onSongSelected(music.id)
-                        onMusicClick()
+                        onMusicClick(music.id)
                     }
                 },
                 modifier = Modifier
@@ -212,8 +211,7 @@ fun ArtistDetailScreen(
                             .fillMaxWidth()
                             .height(65.dp)
                             .clickable {
-                                playerViewModel.onSongSelected(music.id)
-                                onMusicClick()
+                                onMusicClick(music.id)
                             },
                         verticalAlignment = Alignment.CenterVertically
                     ) {

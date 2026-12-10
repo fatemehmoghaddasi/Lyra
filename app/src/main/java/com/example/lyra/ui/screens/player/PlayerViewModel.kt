@@ -36,6 +36,7 @@ class PlayerViewModel @Inject constructor(
         observeProgress()
         observeFavoriteMusics()
         observeRecentlyPlayed()
+        observeAmplitude()
     }
 
     private fun loadMusics() {
@@ -186,6 +187,15 @@ class PlayerViewModel @Inject constructor(
     fun onSeek(position: Long) {
         if (_uiState.value.isConnected) {
             playbackRepository.seekTo(position)
+        }
+    }
+    private fun observeAmplitude() {
+        viewModelScope.launch {
+            playbackRepository.amplitude.collect { amplitude ->
+                _uiState.update {
+                    it.copy(amplitude = amplitude)
+                }
+            }
         }
     }
 }
