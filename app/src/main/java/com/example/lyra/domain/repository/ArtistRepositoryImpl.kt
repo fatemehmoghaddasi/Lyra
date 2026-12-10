@@ -45,10 +45,10 @@ class ArtistRepositoryImpl @Inject constructor() : ArtistRepository {
                 musics = sampleMusics.filter { it.artist == "Sam Smith" }
             ),
             Artist(
-                id = "selena_gomez",
-                name = "Selena Gomez",
-                imageName = "selena_gomez",
-                musics = sampleMusics.filter { it.artist == "Selena Gomez" }
+                id = "selina_gomez",
+                name = "Selina Gomez",
+                imageName = "selina_gomez",
+                musics = sampleMusics.filter { it.artist == "Selina Gomez" }
             ),
             Artist(
                 id = "taylor_swift",
