@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.example.lyra.ui.screens.FavoriteScreen
 import com.example.lyra.ui.screens.SplashScreen
 import com.example.lyra.ui.screens.artist.ArtistDetailScreen
 import com.example.lyra.ui.screens.home.HomeScreen
@@ -34,23 +35,38 @@ fun LyraNavHost(
         }
         composable<HomeRoute> {
              HomeScreen(
-                 onMusicClick = {navController.navigate(PlayerRoute)},
+                 onMusicClick = { musicId ->
+                     navController.navigate(PlayerRoute(musicId = musicId))},
                  onArtistClick = { artistId ->
                      navController.navigate(ArtistDetailRoute(artistId))
                  }
              )
         }
         composable<FavoritesRoute> {
-            // FavoritesScreen()
+             FavoriteScreen(
+                 onMusicClick = { music ->
+                     navController.navigate(
+                         (PlayerRoute(musicId = music.id))
+                     )
+                 }
+             )
         }
-        composable<PlayerRoute> {
-            PlayerScreen()
+        composable<PlayerRoute> {  backStackEntry ->
+
+            val route = backStackEntry.toRoute<PlayerRoute>()
+
+            PlayerScreen(
+                musicId = route.musicId,
+                onBackClick = {navController.popBackStack()}
+            )
         }
         composable<ArtistDetailRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<ArtistDetailRoute>()
             ArtistDetailScreen(
                 artistId = route.artistId,
-                onMusicClick = {}
+                onMusicClick = { musicId ->
+                    navController.navigate(PlayerRoute(musicId = musicId))
+                }
             )
         }
         composable<LibraryRoute>{
@@ -70,7 +86,7 @@ data object HomeRoute
 data object FavoritesRoute
 
 @Serializable
-data object PlayerRoute
+data class PlayerRoute(val musicId: String)
 
 @Serializable
 data object LibraryRoute
