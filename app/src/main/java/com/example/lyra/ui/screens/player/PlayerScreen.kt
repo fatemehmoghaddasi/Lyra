@@ -62,7 +62,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.data.model.Music
 import com.example.lyra.playback.PlaybackState
-import okhttp3.internal.concurrent.formatDuration
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
