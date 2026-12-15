@@ -30,7 +30,7 @@ val duaLipaMusics = listOf(
         title = "Houdini",
         artist = "Dua Lipa",
         audioUrl = "https://dl.musicdagh.ir/songs/best/lipa/Houdini.mp3",
-        imageUrl = " https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRnORkHfaJdk9dUe8ZkAmpOu5caeD4_Bq5lh1NzLLI3sQ&s"
+        imageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRnORkHfaJdk9dUe8ZkAmpOu5caeD4_Bq5lh1NzLLI3sQ&s"
     ),
     Music(
         id = "dua_lipa_5",
@@ -57,7 +57,7 @@ val duaLipaMusics = listOf(
         id = "dua_lipa_8",
         title = "New Rules",
         artist = "Dua Lipa",
-        audioUrl = " https://dl.musicdagh.ir/songs/best/lipa/New-Rules.mp3",
+        audioUrl = "https://dl.musicdagh.ir/songs/best/lipa/New-Rules.mp3",
         imageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSNtbcZksX-x-xNVSPVwSLyxH7j5yJrHhtn7MZM40mXng&s=10"
     ),
     Music(

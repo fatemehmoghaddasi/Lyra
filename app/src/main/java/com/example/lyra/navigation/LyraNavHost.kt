@@ -1,21 +1,31 @@
 package com.example.lyra.navigation
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.example.lyra.ui.screens.ArtistScreen
 import com.example.lyra.ui.screens.FavoriteScreen
+import com.example.lyra.ui.screens.RecentlyPlayedScreen
 import com.example.lyra.ui.screens.SplashScreen
 import com.example.lyra.ui.screens.artist.ArtistDetailScreen
 import com.example.lyra.ui.screens.home.HomeScreen
+import com.example.lyra.ui.screens.library.LibraryScreen
 import com.example.lyra.ui.screens.player.PlayerScreen
+import com.example.lyra.ui.screens.player.PlayerViewModel
 import kotlinx.serialization.Serializable
 
 @Composable
 fun LyraNavHost(
-    navController : NavHostController,
+    navController: NavHostController,
+    playerViewModel: PlayerViewModel,
     modifier: Modifier = Modifier
 ) {
     NavHost(
@@ -23,8 +33,26 @@ fun LyraNavHost(
         startDestination = SplashRoute
     ) {
         composable<SplashRoute> {
+            val permission = remember {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    Manifest.permission.READ_MEDIA_AUDIO
+                } else {
+                    Manifest.permission.READ_EXTERNAL_STORAGE
+                }
+            }
+
+            val permissionLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission()
+            ) {
+                navController.navigate(HomeRoute) {
+                    popUpTo<SplashRoute> {
+                        inclusive = true
+                    }
+                }
+            }
             SplashScreen(
                 onSplashFinished = {
+                    permissionLauncher.launch(permission)
                     navController.navigate(HomeRoute) {
                         popUpTo<SplashRoute> {
                             inclusive = true
@@ -34,30 +62,39 @@ fun LyraNavHost(
             )
         }
         composable<HomeRoute> {
-             HomeScreen(
-                 onMusicClick = { musicId ->
-                     navController.navigate(PlayerRoute(musicId = musicId))},
-                 onArtistClick = { artistId ->
-                     navController.navigate(ArtistDetailRoute(artistId))
-                 }
-             )
+            HomeScreen(
+                onMusicClick = { musicId ->
+                    navController.navigate(PlayerRoute(musicId = musicId))
+                },
+                onArtistClick = { artistId ->
+                    navController.navigate(ArtistDetailRoute(artistId))
+                },
+                onSeeAllArtistsClick = {
+                    navController.navigate(ArtistRoute)
+                },
+                onSeeAllRecentlyPlayedClick = {
+                    navController.navigate(RecentlyPlayedRoute)
+                }
+            )
         }
         composable<FavoritesRoute> {
-             FavoriteScreen(
-                 onMusicClick = { music ->
-                     navController.navigate(
-                         (PlayerRoute(musicId = music.id))
-                     )
-                 }
-             )
+            FavoriteScreen(
+                onMusicClick = { music ->
+                    navController.navigate(
+                        (PlayerRoute(musicId = music.id))
+                    )
+                }
+            )
         }
-        composable<PlayerRoute> {  backStackEntry ->
+        composable<PlayerRoute> { backStackEntry ->
 
             val route = backStackEntry.toRoute<PlayerRoute>()
 
             PlayerScreen(
                 musicId = route.musicId,
-                onBackClick = {navController.popBackStack()}
+                onBackClick = { navController.popBackStack() },
+                viewModel = playerViewModel
+
             )
         }
         composable<ArtistDetailRoute> { backStackEntry ->
@@ -66,11 +103,34 @@ fun LyraNavHost(
                 artistId = route.artistId,
                 onMusicClick = { musicId ->
                     navController.navigate(PlayerRoute(musicId = musicId))
+                },
+                onBackClick = {
+                    navController.popBackStack()
                 }
             )
         }
-        composable<LibraryRoute>{
-            //LibraryScreen()
+        composable<LibraryRoute> {
+            LibraryScreen(
+                onMusicClick = { musicId ->
+                    navController.navigate(
+                        PlayerRoute(musicId = musicId)
+                    )
+                }
+            )
+        }
+        composable<ArtistRoute> {
+            ArtistScreen(
+                onArtistClick = { artistId ->
+                    navController.navigate(ArtistDetailRoute(artistId))
+                }
+            )
+        }
+        composable<RecentlyPlayedRoute> {
+            RecentlyPlayedScreen(
+                onMusicClick = { musicId ->
+                    navController.navigate(PlayerRoute(musicId))
+                }
+            )
         }
 
     }
@@ -95,4 +155,12 @@ data object LibraryRoute
 data class ArtistDetailRoute(
     val artistId: String
 )
+
+@Serializable
+data object ArtistRoute
+
+@Serializable
+data object RecentlyPlayedRoute
+
+
 

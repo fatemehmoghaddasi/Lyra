@@ -44,14 +44,14 @@ val taylorSwiftMusics = listOf(
         title = "The Life of a Showgirl",
         artist = "Taylor Swift",
         audioUrl = "https://dl.hitseda.com/S/%D9%BE%D9%84%DB%8C%20%D9%84%DB%8C%D8%B3%D8%AA/%D8%A2%D9%84%D8%A8%D9%88%D9%85%20%D8%AA%DB%8C%D9%84%D9%88%D8%B1%20%D8%B3%D9%88%DB%8C%DB%8C%D9%81%D8%AA/Taylor%20Swift%2C%20Sabrina%20Carpenter%20-%20The%20Life%20of%20a%20Showgirl.mp3",
-        imageUrl = " https://variety.com/wp-content/uploads/2025/08/Life-is-a-Song-Cover.jpg"
+        imageUrl = "https://variety.com/wp-content/uploads/2025/08/Life-is-a-Song-Cover.jpg"
     ),
     Music(
         id = "taylor_swift_7",
         title = "Style",
         artist = "Taylor Swift",
         audioUrl = "https://dl.musicdagh.ir/songs/best/swift/Style.mp3",
-        imageUrl = "https://subrica.com/wp-content/uploads/2017/04/Taylor-Swift-Style-Subrica.com-cover.jpg"
+        imageUrl = "https://rozup.ir/view/2861613/Screenshot_2019-06-18-23-54-11-1.png"
     ),
     Music(
         id = "taylor_swift_8",
@@ -65,13 +65,13 @@ val taylorSwiftMusics = listOf(
         title = "Lover",
         artist = "Taylor Swift",
         audioUrl = "https://dl.musicdagh.ir/songs/best/swift/Lover.mp3",
-        imageUrl = "https://upload.wikimedia.org/wikipedia/fa/c/cd/Taylor_Swift_-_Lover.png?utm_source=fa.wikipedia.org&utm_campaign=index&utm_content=original"
+        imageUrl = "https://ahaang.com/wp-content/uploads/2020/02/Taylor-Swift-Lover-1.jpg"
     ),
     Music(
         id = "taylor_swift_10",
         title = "The Lakes",
         artist = "Taylor Swift",
         audioUrl = "https://dl.musicdagh.ir/songs/best/swift/The-Lakes.mp3",
-        imageUrl = "https://upload.wikimedia.org/wikipedia/en/a/a2/The_Lakes_%28Original_Version%29_-_Taylor_Swift.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail_unscaled"
+        imageUrl = "https://meloritm.ir/_next/image?url=https%3A%2F%2Fapi.meloritm.ir%2Fapi%2Fstorage%2Ffiles%2Fimage%252Fcmv4bt9kd0003qr01b80xgwc0%252FSONG_COVER%252F933db5de-9d5b-4aee-9eec-eefcea20e44d-taylor-swift-6a2c667ee37d706cb944e42c.webp&w=640&q=75"
     )
 )

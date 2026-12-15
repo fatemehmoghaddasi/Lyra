@@ -58,7 +58,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.data.model.Music
@@ -71,7 +70,7 @@ import java.util.Locale
 fun PlayerScreen(
     musicId: String,
     onBackClick: () -> Unit,
-    viewModel: PlayerViewModel = hiltViewModel()
+    viewModel: PlayerViewModel
 ) {
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -79,7 +78,10 @@ fun PlayerScreen(
     val playback = uiState.playbackState
 
     LaunchedEffect(musicId, uiState.isConnected) {
-        if (uiState.isConnected) {
+        if (
+            uiState.isConnected &&
+            playback.currentMusic?.id != musicId
+        ) {
             viewModel.onSongSelected(musicId)
         }
     }
@@ -168,10 +170,10 @@ fun PlayerScreen(
                 onSeek = viewModel::onSeek,
                 controlsEnabled = uiState.isConnected,
                 isFavorite = uiState.favoriteMusics.any {
-                    it.id == playback.currentMusic?.id
+                    it.id == playback.currentMusic.id
                 },
                 onFavoriteClick = {
-                    playback.currentMusic?.let { music ->
+                    playback.currentMusic.let { music ->
                         viewModel.onFavoriteClick(music)
                     }
 
@@ -283,33 +285,62 @@ private fun NowPlayingSection(
                     }
                 }
         ) {
-            val barCount = 70
-            val gap = 3.dp.toPx()
+            val barCount = 110
+            val gap = 1.2.dp.toPx()
             val barWidth = (size.width - (barCount - 1) * gap) / barCount
 
-            val progress = (
-                    sliderPosition / duration.toFloat().coerceAtLeast(1f)
-                    ).coerceIn(0f, 1f)
+            val progress = if (duration > 0) {
+                (sliderPosition / duration.toFloat()).coerceIn(0f, 1f)
+
+            } else {
+                0f
+            }
 
             repeat(barCount) { index ->
-                val heightRatio = ((index * 17) % 13 + 5) / 16f
-                val barHeight = size.height * heightRatio
 
-                val x = index * (barWidth + gap)
+                val x = index / barCount.toFloat()
+
+                val wave1 = kotlin.math.sin(index * 0.19f)
+                val wave2 = kotlin.math.sin(index * 0.43f + 1.5f)
+                val wave3 = kotlin.math.sin(index * 0.73f + 2.8f)
+                val wave4 = kotlin.math.sin(index * 0.11f + 0.7f)
+
+                val amplitude = (
+                        0.45f +
+                                wave1 * 0.20f +
+                                wave2 * 0.15f +
+                                wave3 * 0.10f +
+                                wave4 * 0.10f
+                        ).coerceIn(0.12f, 1f)
+
+                val barHeight = size.height * (0.12f + amplitude * 0.48f)
+
                 val y = (size.height - barHeight) / 2
 
+                val barColor = if (x <= progress) {
+                    Color(0xFFF014AE)
+                } else {
+                    Color(0xFF55365F)
+                }
+
                 drawRoundRect(
-                    color = if (index.toFloat() / barCount <= progress) {
-                        Color(0xFFF014AE)
-                    } else {
-                        Color(0xFF55365F)
-                    },
-                    topLeft = Offset(x, y),
-                    size = Size(barWidth, barHeight),
-                    cornerRadius = CornerRadius(barWidth / 2)
+                    color = barColor,
+                    topLeft = Offset(
+                        x = index * (barWidth + gap),
+                        y = y
+                    ),
+                    size = Size(
+                        width = barWidth,
+                        height = barHeight
+                    ),
+                    cornerRadius = CornerRadius(
+                        x = barWidth / 2,
+                        y = barWidth / 2
+                    )
                 )
             }
         }
+
 
 
 
@@ -507,6 +538,7 @@ private fun formatDuration(milliseconds: Long): String {
         seconds
     )
 }
+
 
 
 

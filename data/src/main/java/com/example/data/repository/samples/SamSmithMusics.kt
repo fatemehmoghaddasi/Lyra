@@ -16,35 +16,35 @@ val samSmithMusics = listOf(
         title = "Dancing With A Stranger (Live From The Royal Albert Hall)",
         artist = "Sam Smith",
         audioUrl = "https://dlpersianmoozek.476978.ir.cdn.ir/music/Sam%20Smith/320/Sam%20Smith%20-%20Gloria%20(Special%20Edition)/07%20Dancing%20With%20A%20Stranger%20(Live%20From%20The%20Royal%20Albert%20Hall)%20[Musilon].mp3",
-        imageUrl = "https://persianmoozek.ir/_next/image?url=https%3A%2F%2Fdlpersianmoozek.476978.ir.cdn.ir%2Fgallery%2FSam%20Smith%2FGloria%20(Special%20Edition).jpg&w=640&q=75"
+        imageUrl = "https://files.musicfeed.ir/2019/07/Sam-Smith-Normani-Dancing-With-A-Stranger-cover-300x300.jpg"
     ),
     Music(
         id = "sam_smith_3",
         title = "Too Good At Goodbyes (Live From The Royal Albert Hall",
         artist = "Sam Smith",
         audioUrl = "https://dlpersianmoozek.476978.ir.cdn.ir/music/Sam%20Smith/320/Sam%20Smith%20-%20Gloria%20(Special%20Edition)/05%20Too%20Good%20At%20Goodbyes%20(Live%20From%20The%20Royal%20Albert%20Hall)%20[Musilon].mp3",
-        imageUrl = "https://persianmoozek.ir/_next/image?url=https%3A%2F%2Fdlpersianmoozek.476978.ir.cdn.ir%2Fgallery%2FSam%20Smith%2FGloria%20(Special%20Edition).jpg&w=640&q=75"
+        imageUrl = "https://ememay.ir/music/wp-content/uploads/2025/03/Too-Good-At-Goodbyes-Sam-Smith.webp"
     ),
     Music(
         id = "sam_smith_4",
         title = "Lay Me Down",
         artist = "Sam Smith",
         audioUrl = "https://dlpersianmoozek.476978.ir.cdn.ir/music/Sam%20Smith/320/Sam%20Smith%20-%20In%20The%20Lonely%20Hour%20(Drowning%20Shadows%20Edition)/23%20Lay%20Me%20Down.mp3",
-        imageUrl = "https://persianmoozek.ir/_next/image?url=https%3A%2F%2Fdlpersianmoozek.476978.ir.cdn.ir%2Fgallery%2FSam%20Smith%2FIn%20The%20Lonely%20Hour%20(Drowning%20Shadows%20Edition).jpg&w=640&q=75"
+        imageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIbXuJIjDprt9_ORPXn1zY_7hd2Jm497gKJYfsqXz-LQ&s=10"
     ),
     Music(
         id = "sam_smith_5",
         title = "I'm Not The Only One",
         artist = "Sam Smith",
         audioUrl = "https://dlpersianmoozek.476978.ir.cdn.ir/music/Sam%20Smith/320/Sam%20Smith%20-%20In%20The%20Lonely%20Hour%20(Drowning%20Shadows%20Edition)/05%20I'm%20Not%20The%20Only%20One.mp3",
-        imageUrl = "https://persianmoozek.ir/_next/image?url=https%3A%2F%2Fdlpersianmoozek.476978.ir.cdn.ir%2Fgallery%2FSam%20Smith%2FIn%20The%20Lonely%20Hour%20(Drowning%20Shadows%20Edition).jpg&w=640&q=75"
+        imageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIbXuJIjDprt9_ORPXn1zY_7hd2Jm497gKJYfsqXz-LQ&s=10"
     ),
     Music(
         id = "sam_smith_6",
         title = "Stay With Me",
         artist = "Sam Smith",
         audioUrl = "https://dlpersianmoozek.476978.ir.cdn.ir/music/Sam%20Smith/320/Sam%20Smith%20-%20In%20The%20Lonely%20Hour%20(Drowning%20Shadows%20Edition)/03%20Stay%20With%20Me.mp3",
-        imageUrl = "https://persianmoozek.ir/_next/image?url=https%3A%2F%2Fdlpersianmoozek.476978.ir.cdn.ir%2Fgallery%2FSam%20Smith%2FIn%20The%20Lonely%20Hour%20(Drowning%20Shadows%20Edition).jpg&w=640&q=75"
+        imageUrl = "https://cdn1.toogoosh.ir/media/album-thumbnail/17fcm/1f1ccbb5-8c35-6e5a-87a0-c6e49d7d303f_album-thumbnail.webp"
     ),
     Music(
         id = "sam_smith_7",

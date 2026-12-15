@@ -29,7 +29,7 @@ val eminemMusics = listOf(
         title = "Eminem-Darkness",
         artist = "Eminem",
         audioUrl = "https://aod.musiciom.ir/full/Eminem/Eminem-Darkness.mp3?host=dibasmusic.com",
-        imageUrl = " https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwskz4xs3FWuY3NEaKzq2Bi_1mtAVl_W3sWiHkoFwBHQ&s=10"
+        imageUrl = "https://ememay.ir/wp-content/uploads/2020/03/Translation-and-interpretation-of-the-song-darkness-by-Eminem.jpg"
     ),
     Music(
         id = "eminem_5",
@@ -50,7 +50,7 @@ val eminemMusics = listOf(
         title = "Eminem-When I_m Gone",
         artist = "Eminem",
         audioUrl = "https://aod.musiciom.ir/full/Eminem/Eminem-When%20I_m%20Gone.mp3?host=dibasmusic.com",
-        imageUrl = " https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvV5r1n7_8a9IW9kma2XW-jSYa5J9b7H-XA37Q5EeyIg&s=10"
+        imageUrl = "https://res.cloudinary.com/extazy/image/upload/f_auto,q_auto,w_640/v1662285260/sharkmusic/thumbs/46_qsejqz.webp"
     ),
     Music(
         id = "eminem_8",

@@ -47,8 +47,10 @@ class PlaybackRepositoryImpl @Inject constructor(
 
     override suspend fun connect() {
 
-        if (controller != null) return
-
+        controller?.let {
+            updatePlaybackState(it)
+            return
+        }
         val sessionToken = SessionToken(
             context,
             ComponentName(
@@ -128,20 +130,30 @@ class PlaybackRepositoryImpl @Inject constructor(
     }
 
     private fun updatePlaybackState(player: Player) {
+        val mediaItem = player.currentMediaItem
+        val metadata = mediaItem?.mediaMetadata
 
-        val currentSong = playlist.firstOrNull {
-            it.id == player.currentMediaItem?.mediaId
+        val currentMusic = if (mediaItem != null) {
+            Music(
+                id = mediaItem.mediaId,
+                title = metadata?.title?.toString().orEmpty(),
+                artist = metadata?.artist?.toString().orEmpty(),
+                audioUrl = mediaItem.localConfiguration?.uri?.toString().orEmpty(),
+                imageUrl = metadata?.artworkUri?.toString().orEmpty()
+            )
+        } else {
+            null
         }
 
         _playbackState.value = PlaybackState(
-            currentMusic = currentSong,
+            currentMusic = currentMusic,
             isPlaying = player.isPlaying,
-            isBuffering =
-                player.playbackState == Player.STATE_BUFFERING,
+            isBuffering = player.playbackState == Player.STATE_BUFFERING,
             currentPosition = player.currentPosition.coerceAtLeast(0L),
             duration = player.duration.coerceAtLeast(0L)
         )
     }
+
 
     override fun refreshProgress() {
         controller?.let { player ->

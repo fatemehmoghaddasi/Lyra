@@ -5,15 +5,18 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.model.Music
 import com.example.lyra.domain.RecentlyPlayedRepository
 import com.example.lyra.domain.repository.FavoriteRepository
+import com.example.lyra.domain.repository.LocalMusicRepository
 import com.example.lyra.domain.repository.MusicRepository
 import com.example.lyra.domain.repository.PlaybackRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -22,7 +25,8 @@ class PlayerViewModel @Inject constructor(
     private val playbackRepository: PlaybackRepository,
     private val musicRepository: MusicRepository,
     private val favoriteRepository: FavoriteRepository,
-    private val recentlyPlayedRepository: RecentlyPlayedRepository
+    private val recentlyPlayedRepository: RecentlyPlayedRepository,
+    private val localMusicRepository: LocalMusicRepository
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<PlayerUiState> = MutableStateFlow(PlayerUiState())
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
@@ -137,19 +141,40 @@ class PlayerViewModel @Inject constructor(
 
     fun onSongSelected(songId: String) {
 
-        val musics = _uiState.value.musics
+        if (!_uiState.value.isConnected) return
 
-        val index = musics.indexOfFirst {
-            it.id == songId
+        viewModelScope.launch {
+            // First, search in online music
+            val onlineMusics = _uiState.value.musics
+
+            val onlineIndex = onlineMusics.indexOfFirst {
+                it.id == songId
+            }
+
+            if (onlineIndex != -1) {
+                playbackRepository.playPlaylist(
+                    musics = onlineMusics,
+                    startIndex = onlineIndex
+                )
+                return@launch
+            }
+
+            // If not found, search in local music
+            val localMusics = withContext(Dispatchers.IO) {
+                localMusicRepository.getLocalMusics()
+            }
+
+            val localIndex = localMusics.indexOfFirst {
+                it.id == songId
+            }
+
+            if (localIndex != -1) {
+                playbackRepository.playPlaylist(
+                    musics = localMusics,
+                    startIndex = localIndex
+                )
+            }
         }
-
-        if (index == -1 || !_uiState.value.isConnected) return
-
-        playbackRepository.playPlaylist(
-            musics = musics,
-            startIndex = index
-        )
-
     }
 
     fun onFavoriteClick(music: Music) {

@@ -1,6 +1,7 @@
 package com.example.lyra.playback
 
 import android.content.Context
+import android.content.Intent
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -74,6 +75,14 @@ class MusicPlaybackService : MediaSessionService() {
             }
 
         mediaSession = MediaSession.Builder(this, player).build()
+    }
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // Keep playback service alive when the app is removed from recent tasks.
+        if (mediaSession?.player?.isPlaying == true) {
+            return
+        }
+
+        super.onTaskRemoved(rootIntent)
     }
 
     override fun onGetSession(

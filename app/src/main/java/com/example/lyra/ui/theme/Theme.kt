@@ -1,15 +1,17 @@
 package com.example.lyra.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
@@ -22,15 +24,44 @@ private val LightColorScheme = lightColorScheme(
     secondary = PurpleGrey40,
     tertiary = Pink40
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+)
+private val LyraTypography = Typography(
+    bodyLarge = TextStyle(
+        fontFamily = FontFamily.Cursive
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = FontFamily.Cursive
+    ),
+    bodySmall = TextStyle(
+        fontFamily = FontFamily.Cursive
+    ),
+    titleLarge = TextStyle(
+        fontFamily = FontFamily.Cursive
+    ),
+    titleMedium = TextStyle(
+        fontFamily = FontFamily.Cursive
+    ),
+    titleSmall = TextStyle(
+        fontFamily = FontFamily.Cursive
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = FontFamily.Cursive
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = FontFamily.Cursive
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = FontFamily.Cursive
+    ),
+    labelLarge = TextStyle(
+        fontFamily = FontFamily.Cursive
+    ),
+    labelMedium = TextStyle(
+        fontFamily = FontFamily.Cursive
+    ),
+    labelSmall = TextStyle(
+        fontFamily = FontFamily.Cursive
+    )
 )
 
 @Composable
@@ -52,7 +83,7 @@ fun LyraTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
+        typography = LyraTypography,
         content = content
     )
 }

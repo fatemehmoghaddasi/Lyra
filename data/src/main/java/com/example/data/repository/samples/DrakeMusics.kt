@@ -9,14 +9,14 @@ val drakeMusics = listOf(
         title = " Burning Bridges",
         artist = "Drake",
         audioUrl = "https://dl.iran-tune.com/132/Drake%20-%20Burning%20Bridges.mp3",
-        imageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcg97XPIkRL-hUXWXonj0Q_9kcND7N2ZA31GUyKSo2wA&s=10"
+        imageUrl = "https://persianmoozek.ir/_next/image?url=https%3A%2F%2Fdlpersianmoozek.476978.ir.cdn.ir%2Fgallery%2FDrake%2FICEMAN.jpg&w=640&q=75"
     ),
     Music(
         id = "drake_2",
         title = "Plot Twist",
         artist = "Drake",
         audioUrl = "https://dl.iran-tune.com/132/Drake%20-%20Plot%20Twist.mp3",
-        imageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTev_KCqL6wogfr-UD8KPkjvh0NX5gMtDaZ3Oi0ia7M1g&s=10"
+        imageUrl = "https://shiridev.ir/wp-content/uploads/2026/11/cover_cadf0e8a98ad3e056a051a88554b99ee.jpg"
     ),
     Music(
         id = "drake_3",
@@ -51,21 +51,21 @@ val drakeMusics = listOf(
         title = "Daylight",
         artist = "Drake",
         audioUrl = "https://persianmoozek.ir/tracks/daylight-1",
-        imageUrl = "https://persianmoozek.ir/_next/image?url=https%3A%2F%2Fdlpersianmoozek.476978.ir.cdn.ir%2Fgallery%2FDrake%2FFor%2520All%2520The%2520Dogs%2520Scary%2520Hours%2520Edition.jpg&w=640&q=75"
+        imageUrl = "https://dibasmusic.com/wp-content/uploads/2023/02/tune-blinding-lights-singer-the-weeknd.jpg"
     ),
     Music(
         id = "drake_8",
         title = "Hours In Silence",
         artist = "Drake",
         audioUrl = "https://persianmoozek.ir/tracks/hours-in-silence",
-        imageUrl = "https://persianmoozek.ir/_next/image?url=https%3A%2F%2Fdlpersianmoozek.476978.ir.cdn.ir%2Fgallery%2FDrake%2FHer%2520Loss.jpg&w=640&q=75"
+        imageUrl = "https://dlpersianmoozek.476978.ir.cdn.ir/gallery/Drake/Her%20Loss.jpg"
     ),
     Music(
         id = "drake_9",
         title = "I Guess It’s Fuck Me",
         artist = "Drake",
         audioUrl = "https://persianmoozek.ir/tracks/i-guess-its-fuck-me",
-        imageUrl = "https://persianmoozek.ir/_next/image?url=https%3A%2F%2Fdlpersianmoozek.476978.ir.cdn.ir%2Fgallery%2FDrake%2FHer%2520Loss.jpg&w=640&q=75"
+        imageUrl = "https://static.aparatmusic.com/amc/AM-YXJ0aXN0LTNUVlh0QXNSMUludW13ajQ3MlM5cjQ-1757134154.jpg",
     ),
     Music(
         id = "drake_10",

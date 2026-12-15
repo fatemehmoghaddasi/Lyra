@@ -52,6 +52,8 @@ import com.example.lyra.ui.screens.player.PlayerViewModel
 fun HomeScreen(
     onMusicClick: (String) -> Unit,
     onArtistClick : (String) -> Unit,
+    onSeeAllArtistsClick: () -> Unit,
+    onSeeAllRecentlyPlayedClick: () -> Unit,
     artistViewModel: ArtistViewModel = hiltViewModel(),
     playerViewModel: PlayerViewModel = hiltViewModel()
 
@@ -105,7 +107,7 @@ fun HomeScreen(
         ) {
             Text(
                 text = "Artists",
-                fontSize = 22.sp,
+                fontSize = 25.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
             )
@@ -113,12 +115,12 @@ fun HomeScreen(
             Spacer(modifier = Modifier.weight(1f))
 
             TextButton(
-                onClick = { }, contentPadding = PaddingValues(0.dp)
+                onClick = { onSeeAllArtistsClick() }, contentPadding = PaddingValues(0.dp)
             ) {
                 Text(
                     text = "See All",
                     color = Color(0xFFE000FF),
-                    fontSize = 14.sp
+                    fontSize = 18.sp
                 )
             }
         }
@@ -159,7 +161,7 @@ fun HomeScreen(
                     Text(
                         text = artist.name,
                         color = Color.White,
-                        fontSize = 13.sp,
+                        fontSize = 19.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
@@ -173,7 +175,7 @@ fun HomeScreen(
         ) {
             Text(
                 text = "Recently Played",
-                fontSize = 22.sp,
+                fontSize = 25.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
             )
@@ -181,13 +183,13 @@ fun HomeScreen(
             Spacer(modifier = Modifier.weight(1f))
 
             TextButton(
-                onClick = {},
+                onClick = { onSeeAllRecentlyPlayedClick()},
                 contentPadding = PaddingValues(0.dp)
             ) {
                 Text(
                     text = "See All",
                     color = Color(0xFFE000FF),
-                    fontSize = 14.sp
+                    fontSize = 18.sp
                 )
             }
         }
@@ -227,7 +229,7 @@ fun HomeScreen(
                         Text(
                             text = music.title,
                             color = Color.White,
-                            fontSize = 15.sp,
+                            fontSize = 18.sp,
                             fontWeight = FontWeight.SemiBold
                         )
 
@@ -236,7 +238,7 @@ fun HomeScreen(
                         Text(
                             text = music.artist,
                             color = Color.LightGray,
-                            fontSize = 12.sp
+                            fontSize = 15.sp
                         )
                     }
 

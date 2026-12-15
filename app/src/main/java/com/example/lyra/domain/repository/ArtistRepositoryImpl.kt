@@ -67,6 +67,19 @@ class ArtistRepositoryImpl @Inject constructor() : ArtistRepository {
                 name = "The Weeknd",
                 imageName = "the_weeknd",
                 musics = sampleMusics.filter { it.artist == "The Weeknd" }
+            ),
+            Artist(
+                id = "shakira",
+                name = "Shakira",
+                imageName = "shakira",
+                musics = sampleMusics.filter { it.artist == "Shakira" }
+            ),
+
+            Artist(
+                id = "ed_sheeran",
+                name = "Ed Sheeran",
+                imageName = "ed_sheeran",
+                musics = sampleMusics.filter { it.artist == "Ed Sheeran" }
             )
         )
     }

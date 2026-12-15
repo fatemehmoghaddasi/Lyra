@@ -30,7 +30,7 @@ val billieEilishMusics = listOf(
         title = "Ocean Eyes",
         artist = "Billie Eilish",
         audioUrl = "https://dl.musicdagh.ir/songs/best/eilish/Ocean-Eyes.mp3",
-        imageUrl = " https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcIQTYpjUQ1m7H-qaXlpc6q-ymoJXYG6KTEwiV2HvsAA&s=10"
+        imageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcIQTYpjUQ1m7H-qaXlpc6q-ymoJXYG6KTEwiV2HvsAA&s=10"
     ),
     Music(
         id = "billie_eilish_5",

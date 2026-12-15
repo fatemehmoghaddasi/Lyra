@@ -69,7 +69,7 @@ fun FavoriteScreen(
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
-                text = "Favorites",
+                text = "Your Favorites",
                 color = Color.White,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
@@ -80,7 +80,7 @@ fun FavoriteScreen(
             Text(
                 text = "${favoriteMusics.size} liked songs",
                 color = Color.LightGray,
-                fontSize = 14.sp
+                fontSize = 16.sp
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -107,7 +107,7 @@ fun FavoriteScreen(
                         Text(
                             text = "No favorites yet",
                             color = Color.White,
-                            fontSize = 20.sp,
+                            fontSize = 25.sp,
                             fontWeight = FontWeight.SemiBold
                         )
 
@@ -116,7 +116,7 @@ fun FavoriteScreen(
                         Text(
                             text = "Songs you like will appear here.",
                             color = Color.Gray,
-                            fontSize = 14.sp
+                            fontSize = 25.sp
                         )
                     }
                 }
@@ -176,7 +176,7 @@ private fun FavoriteMusicItem(
             Text(
                 text = music.title,
                 color = Color.White,
-                fontSize = 15.sp,
+                fontSize = 19.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1
             )
@@ -186,7 +186,7 @@ private fun FavoriteMusicItem(
             Text(
                 text = music.artist,
                 color = Color.LightGray,
-                fontSize = 13.sp,
+                fontSize = 19.sp,
                 maxLines = 1
             )
         }
