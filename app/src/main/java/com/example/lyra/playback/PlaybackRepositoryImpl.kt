@@ -125,6 +125,18 @@ class PlaybackRepositoryImpl @Inject constructor(
         controller?.seekToPreviousMediaItem()
     }
 
+    override fun toggleRepeatOne() {
+        val player = controller ?: return
+
+        player.repeatMode = if (player.repeatMode == Player.REPEAT_MODE_ONE) {
+            Player.REPEAT_MODE_ALL
+        } else {
+            Player.REPEAT_MODE_ONE
+        }
+
+        updatePlaybackState(player)
+    }
+
     override fun seekTo(position: Long) {
         controller?.seekTo(position)
     }
@@ -150,7 +162,8 @@ class PlaybackRepositoryImpl @Inject constructor(
             isPlaying = player.isPlaying,
             isBuffering = player.playbackState == Player.STATE_BUFFERING,
             currentPosition = player.currentPosition.coerceAtLeast(0L),
-            duration = player.duration.coerceAtLeast(0L)
+            duration = player.duration.coerceAtLeast(0L),
+            isRepeatOne = player.repeatMode == Player.REPEAT_MODE_ONE
         )
     }
 

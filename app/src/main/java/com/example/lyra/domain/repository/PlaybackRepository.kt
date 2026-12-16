@@ -25,4 +25,6 @@ interface PlaybackRepository {
     fun seekTo(position: Long)
 
     fun refreshProgress()
+
+    fun toggleRepeatOne()
 }

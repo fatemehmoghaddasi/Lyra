@@ -4,10 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.model.Music
 import com.example.lyra.domain.RecentlyPlayedRepository
+import com.example.lyra.domain.model.LyricLine
 import com.example.lyra.domain.repository.FavoriteRepository
 import com.example.lyra.domain.repository.LocalMusicRepository
+import com.example.lyra.domain.repository.LyricsRepository
 import com.example.lyra.domain.repository.MusicRepository
 import com.example.lyra.domain.repository.PlaybackRepository
+import com.example.lyra.domain.repository.PlaylistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -26,12 +29,102 @@ class PlayerViewModel @Inject constructor(
     private val musicRepository: MusicRepository,
     private val favoriteRepository: FavoriteRepository,
     private val recentlyPlayedRepository: RecentlyPlayedRepository,
-    private val localMusicRepository: LocalMusicRepository
+    private val localMusicRepository: LocalMusicRepository,
+    private val lyricsRepository: LyricsRepository,
+    private val playlistRepository: PlaylistRepository
 ) : ViewModel() {
     private val _uiState: MutableStateFlow<PlayerUiState> = MutableStateFlow(PlayerUiState())
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
 
+    val playlists = playlistRepository.getAllPlaylists()
     private var lastSavedMusicId: String? = null
+    private var lastLyricsMusicId: String? = null
+    private fun loadLyrics(music: Music) {
+        if (lastLyricsMusicId == music.id) return
+
+        lastLyricsMusicId = music.id
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    lyrics = null,
+                    lyricLines = emptyList(),
+                    currentLyricIndex = -1,
+                    isLoadingLyrics = true,
+                    lyricsError = null
+                )
+            }
+
+            try {
+                val lyrics = lyricsRepository.getLyrics(
+                    trackName = music.title,
+                    artistName = music.artist
+                )
+
+                val lyricLines = lyrics?.syncedLyrics?.let { syncedText ->
+                    parseSyncedLyrics(syncedText)
+                } ?: emptyList()
+
+                _uiState.update {
+                    it.copy(
+                        lyrics = lyrics,
+                        lyricLines = lyricLines,
+                        currentLyricIndex = -1,
+                        isLoadingLyrics = false,
+                        lyricsError = if (lyrics == null) "Lyrics not found" else null
+                    )
+                }
+
+            } catch (exception: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingLyrics = false,
+                        lyricsError = exception.message ?: "Failed to load lyrics"
+                    )
+                }
+            }
+        }
+    }
+
+    private fun parseSyncedLyrics(syncedLyrics: String): List<LyricLine> {
+        val result = mutableListOf<LyricLine>()
+
+        val regex = Regex("""\[(\d{2}):(\d{2})\.(\d{2,3})](.*)""")
+
+        syncedLyrics.lines().forEach { line ->
+            val match = regex.find(line) ?: return@forEach
+
+            val minutes = match.groupValues[1].toLong()
+            val seconds = match.groupValues[2].toLong()
+            val fraction = match.groupValues[3].padEnd(3, '0').take(3).toLong()
+            val text = match.groupValues[4].trim()
+
+            val time = minutes * 60_000 + seconds * 1_000 + fraction
+
+            result.add(
+                LyricLine(
+                    time = time,
+                    text = text
+                )
+            )
+        }
+
+        return result.sortedBy { it.time }
+    }
+
+    private fun updateCurrentLyric(position: Long) {
+        val lines = _uiState.value.lyricLines
+
+        if (lines.isEmpty()) return
+
+        val index = lines.indexOfLast { line ->
+            line.time <= position
+        }
+
+        _uiState.update {
+            it.copy(currentLyricIndex = index)
+        }
+    }
 
     init {
         loadMusics()
@@ -59,6 +152,7 @@ class PlayerViewModel @Inject constructor(
                     it.copy(playbackState = state)
                 }
                 state.currentMusic?.let { music ->
+                    loadLyrics(music)
                     if (lastSavedMusicId != music.id) {
                         lastSavedMusicId = music.id
 
@@ -107,6 +201,10 @@ class PlayerViewModel @Inject constructor(
 
                 if (_uiState.value.playbackState.isPlaying) {
                     playbackRepository.refreshProgress()
+
+                    updateCurrentLyric(
+                        _uiState.value.playbackState.currentPosition
+                    )
                 }
 
                 delay(500.milliseconds)
@@ -190,6 +288,14 @@ class PlayerViewModel @Inject constructor(
             }
         }
     }
+    fun addMusicToPlaylist(playlistId: Int, musicId: String) {
+        viewModelScope.launch {
+            playlistRepository.addMusicToPlaylist(
+                playlistId = playlistId,
+                musicId = musicId
+            )
+        }
+    }
 
     fun onPlayPauseClick() {
         if (_uiState.value.isConnected) {
@@ -206,6 +312,11 @@ class PlayerViewModel @Inject constructor(
     fun onPreviousClick() {
         if (_uiState.value.isConnected) {
             playbackRepository.previous()
+        }
+    }
+    fun onRepeatClick() {
+        if (_uiState.value.isConnected) {
+            playbackRepository.toggleRepeatOne()
         }
     }
 

@@ -3,15 +3,12 @@ package com.example.lyra.ui.theme
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
@@ -25,7 +22,7 @@ private val LightColorScheme = lightColorScheme(
     tertiary = Pink40
 
 )
-private val LyraTypography = Typography(
+/*private val LyraTypography = Typography(
     bodyLarge = TextStyle(
         fontFamily = FontFamily.Cursive
     ),
@@ -62,7 +59,7 @@ private val LyraTypography = Typography(
     labelSmall = TextStyle(
         fontFamily = FontFamily.Cursive
     )
-)
+)*/
 
 @Composable
 fun LyraTheme(
@@ -83,7 +80,7 @@ fun LyraTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = LyraTypography,
+        typography = Typography,
         content = content
     )
 }

@@ -1,6 +1,7 @@
 package com.example.lyra.ui.screens.player
 
 
+import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,28 +15,42 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.FormatQuote
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,7 +70,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -89,6 +106,26 @@ fun PlayerScreen(
 
     var showControls by remember { mutableStateOf(false) }
 
+    var showLyrics by remember { mutableStateOf(false) }
+
+    var showMoreOptions by remember { mutableStateOf(false) }
+
+    val lyricListState = rememberLazyListState()
+
+    val context = LocalContext.current
+
+    LaunchedEffect(
+        uiState.currentLyricIndex,
+        uiState.lyricLines.size,
+        showLyrics
+    ) {
+        val index = uiState.currentLyricIndex
+
+        if (showLyrics && index in uiState.lyricLines.indices) {
+            lyricListState.animateScrollToItem(index)
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -110,13 +147,11 @@ fun PlayerScreen(
     ) {
         if (playback.currentMusic != null) {
 
-
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .clipToBounds()
             ) {
-
                 AsyncImage(
                     model = playback.currentMusic.imageUrl,
                     contentDescription = playback.currentMusic.title,
@@ -139,45 +174,275 @@ fun PlayerScreen(
                         )
                 )
             }
-            IconButton(
-                onClick = onBackClick,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(16.dp, top = 40.dp)
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFF30203B))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.ChevronLeft,
-                    contentDescription = "Back",
-                    tint = Color.White,
-                    modifier = Modifier.size(28.dp)
-                )
+
+            if (showLyrics) {
+
+                Box(
+                    modifier = Modifier
+                        .align(
+                            Alignment.Center
+                        )
+                        .offset(y = (-80).dp)
+                        .fillMaxWidth()
+                        .padding(horizontal = 28.dp, vertical = 120.dp)
+                        .heightIn(max = 320.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Color(0x7708000D))
+                        .padding(20.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    when {
+                        uiState.isLoadingLyrics -> {
+                            CircularProgressIndicator(
+                                color = Color(0xFFF014AE)
+                            )
+                        }
+
+                        uiState.lyricsError != null -> {
+                            Text(
+                                text = uiState.lyricsError ?: "",
+                                color = Color.White,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+
+                        uiState.lyricLines.isNotEmpty() -> {
+                            LazyColumn(
+                                state = lyricListState,
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                itemsIndexed(uiState.lyricLines) { index, line ->
+
+                                    val isCurrentLine =
+                                        index == uiState.currentLyricIndex
+
+                                    Text(
+                                        text = line.text,
+                                        color = if (isCurrentLine) {
+                                            Color(0xFFF014AE)
+                                        } else {
+                                            Color.White.copy(alpha = 0.55f)
+                                        },
+                                        fontSize = if (isCurrentLine) 20.sp else 17.sp,
+                                        lineHeight = 30.sp,
+                                        fontWeight = if (isCurrentLine) {
+                                            FontWeight.Bold
+                                        } else {
+                                            FontWeight.Medium
+                                        },
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 12.dp)
+                                    )
+                                }
+                            }
+                        }
+
+                        uiState.lyrics?.instrumental == true -> {
+                            Text(
+                                text = "Instrumental",
+                                color = Color.White,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+
+                        uiState.lyrics?.plainLyrics != null -> {
+                            Text(
+                                text = uiState.lyrics?.plainLyrics.orEmpty(),
+                                color = Color.White,
+                                fontSize = 17.sp,
+                                lineHeight = 28.sp,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+
+                        else -> {
+                            Text(
+                                text = "Synced lyrics not available",
+                                color = Color.White,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
+                }
             }
 
-            NowPlayingSection(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .padding(bottom = 24.dp),
-                playback = playback,
-                showControls = showControls,
-                onPlayPause = viewModel::onPlayPauseClick,
-                onNext = viewModel::onNextClick,
-                onPrevious = viewModel::onPreviousClick,
-                onSeek = viewModel::onSeek,
-                controlsEnabled = uiState.isConnected,
-                isFavorite = uiState.favoriteMusics.any {
-                    it.id == playback.currentMusic.id
-                },
-                onFavoriteClick = {
-                    playback.currentMusic.let { music ->
-                        viewModel.onFavoriteClick(music)
-                    }
 
-                }
+        }
+
+        IconButton(
+            onClick = onBackClick,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(16.dp, top = 40.dp)
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF30203B))
+        ) {
+            Icon(
+                imageVector = Icons.Default.ChevronLeft,
+                contentDescription = "Back",
+                tint = Color.White,
+                modifier = Modifier.size(28.dp)
             )
+        }
+
+        NowPlayingSection(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(bottom = 24.dp),
+            playback = playback,
+            showControls = showControls,
+            showLyrics = showLyrics,
+            onPlayPause = viewModel::onPlayPauseClick,
+            onNext = viewModel::onNextClick,
+            onPrevious = viewModel::onPreviousClick,
+            onSeek = viewModel::onSeek,
+            controlsEnabled = uiState.isConnected,
+            isFavorite = uiState.favoriteMusics.any {
+                it.id == playback.currentMusic?.id
+            },
+            onFavoriteClick = {
+                playback.currentMusic?.let { music ->
+                    viewModel.onFavoriteClick(music)
+                }
+            },
+            onRepeatClick = viewModel::onRepeatClick,
+            onLyricsClick = { showLyrics = !showLyrics },
+            onMoreOptionsClick = { showMoreOptions = true }
+        )
+    }
+    if (showMoreOptions) {
+        ModalBottomSheet(
+            onDismissRequest = {
+                showMoreOptions = false
+            },
+            containerColor = Color(0xFF1A0B24),
+            contentColor = Color.White,
+            dragHandle = {
+                BottomSheetDefaults.DragHandle(
+                    color = Color(0xFF80638F)
+                )
+            }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AsyncImage(
+                        model = playback.currentMusic?.imageUrl,
+                        contentDescription = playback.currentMusic?.title,
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(10.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+
+                    Spacer(modifier = Modifier.width(14.dp))
+
+                    Column {
+                        Text(
+                            text = playback.currentMusic?.title ?: "",
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Text(
+                            text = playback.currentMusic?.artist ?: "",
+                            color = Color(0xFFB9A7C5),
+                            fontSize = 13.sp,
+                            maxLines = 1
+                        )
+                    }
+                }
+                HorizontalDivider(
+                    color = Color(0xFF55365F)
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            showMoreOptions = false
+                            // Add to Playlist action will be added next
+                        }
+                        .padding(vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PlaylistAdd,
+                        contentDescription = "Add to Playlist",
+                        tint = Color.White,
+                        modifier = Modifier.size(24.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Text(
+                        text = "Add to Playlist",
+                        color = Color.White,
+                        fontSize = 16.sp
+                    )
+                }
+                HorizontalDivider(
+                    color = Color(0xFF55365F)
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            val music = playback.currentMusic
+
+                            if (music != null) {
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(
+                                        Intent.EXTRA_TEXT,
+                                        "${music.title} - ${music.artist}\n${music.audioUrl}"
+                                    )
+                                }
+
+                                context.startActivity(
+                                    Intent.createChooser(shareIntent, "Share Music")
+                                )
+                            }
+
+                            showMoreOptions = false
+                        }
+                        .padding(vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = "Share",
+                        tint = Color.White,
+                        modifier = Modifier.size(24.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Text(
+                        text = "Share",
+                        color = Color.White,
+                        fontSize = 16.sp
+                    )
+                }
+            }
         }
     }
 }
@@ -191,14 +456,16 @@ private fun NowPlayingSection(
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
+    onRepeatClick: () -> Unit,
     onSeek: (Long) -> Unit,
     controlsEnabled: Boolean,
     isFavorite: Boolean,
     showControls: Boolean,
+    showLyrics: Boolean,
     onFavoriteClick: () -> Unit,
-
-    ) {
-
+    onLyricsClick: () -> Unit,
+    onMoreOptionsClick: () -> Unit,
+) {
     val song = playback.currentMusic
 
     val duration = playback.duration.coerceAtLeast(0L)
@@ -227,7 +494,6 @@ private fun NowPlayingSection(
 
         // Song Information
         if (showControls) {
-
             Text(
                 text = song?.title ?: "Select a song",
                 color = Color.White,
@@ -246,6 +512,7 @@ private fun NowPlayingSection(
 
             Spacer(modifier = Modifier.height(28.dp))
         }
+
         // Waveform Progress
 
         Canvas(
@@ -340,9 +607,6 @@ private fun NowPlayingSection(
             }
         }
 
-
-
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
@@ -365,87 +629,161 @@ private fun NowPlayingSection(
         // Playback Controls
         if (showControls) {
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(76.dp)
-
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                IconButton(
-                    onClick = onFavoriteClick,
-                    enabled = controlsEnabled && song != null,
-                    modifier = Modifier.align(Alignment.CenterStart)
+
+                // First Row: Main Playback Controls
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(68.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = if (isFavorite) {
-                            Icons.Default.Favorite
-                        } else {
-                            Icons.Default.FavoriteBorder
-                        },
-                        contentDescription = "Favorite",
-                        tint = if (isFavorite) {
-                            Color(0xFFF014AE)
-                        } else {
-                            Color.White
-                        },
-                        modifier = Modifier.size(28.dp)
-                    )
+
+                    // Repeat
+                    IconButton(
+                        onClick = onRepeatClick,
+                        enabled = controlsEnabled && song != null
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.RepeatOne,
+                            contentDescription = "Repeat One",
+                            tint = if (playback.isRepeatOne) {
+                                Color(0xFFF014AE)
+                            } else {
+                                Color.White
+                            },
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+
+                    // Previous
+                    IconButton(
+                        onClick = onPrevious,
+                        enabled = controlsEnabled && song != null
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.SkipPrevious,
+                            contentDescription = "Previous",
+                            tint = Color.White,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
+
+                    // Play / Pause
+                    FilledIconButton(
+                        onClick = onPlayPause,
+                        enabled = controlsEnabled && song != null,
+                        modifier = Modifier.size(60.dp),
+                        shape = CircleShape,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = Color(0xFFF014AE),
+                            contentColor = Color.White,
+                            disabledContainerColor = Color(0xFF55365F)
+                        )
+                    ) {
+                        Icon(
+                            imageVector = if (playback.isPlaying) {
+                                Icons.Default.Pause
+                            } else {
+                                Icons.Default.PlayArrow
+                            },
+                            contentDescription = "Play or Pause",
+                            modifier = Modifier.size(36.dp)
+                        )
+                    }
+
+                    // Next
+                    IconButton(
+                        onClick = onNext,
+                        enabled = controlsEnabled && song != null
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.SkipNext,
+                            contentDescription = "Next",
+                            tint = Color.White,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
+
+                    // Favorite
+                    IconButton(
+                        onClick = onFavoriteClick,
+                        enabled = controlsEnabled && song != null
+                    ) {
+                        Icon(
+                            imageVector = if (isFavorite) {
+                                Icons.Default.Favorite
+                            } else {
+                                Icons.Default.FavoriteBorder
+                            },
+                            contentDescription = "Favorite",
+                            tint = if (isFavorite) {
+                                Color(0xFFF014AE)
+                            } else {
+                                Color.White
+                            },
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
                 }
 
-                IconButton(
-                    onClick = onPrevious,
-                    enabled = controlsEnabled && song != null,
+                // Second Row: Lyrics and More Options
+                Row(
                     modifier = Modifier
-                        .align(Alignment.Center)
-                        .offset(x = (-64).dp)
+                        .fillMaxWidth()
+                        .height(44.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.SkipPrevious,
-                        contentDescription = "Previous",
-                        tint = Color.White,
-                        modifier = Modifier.size(38.dp)
-                    )
-                }
 
+                    // Lyrics
+                    IconButton(
+                        onClick = onLyricsClick,
+                        enabled = song != null
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ChatBubbleOutline,
+                                contentDescription = "Lyrics",
+                                tint = if (showLyrics) {
+                                    Color(0xFFF014AE)
+                                } else {
+                                    Color.White
+                                },
+                                modifier = Modifier.size(28.dp)
+                            )
 
-                FilledIconButton(
-                    onClick = onPlayPause,
-                    enabled = controlsEnabled && song != null,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .size(68.dp),
-                    shape = CircleShape,
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = Color(0xFFF014AE),
-                        contentColor = Color.White,
-                        disabledContainerColor = Color(0xFF55365F)
-                    )
-                ) {
-                    Icon(
-                        imageVector = if (playback.isPlaying) {
-                            Icons.Default.Pause
-                        } else {
-                            Icons.Default.PlayArrow
-                        },
-                        contentDescription = "Play or Pause",
-                        modifier = Modifier.size(40.dp)
-                    )
-                }
+                            Icon(
+                                imageVector = Icons.Default.FormatQuote,
+                                contentDescription = null,
+                                tint = if (showLyrics) {
+                                    Color(0xFFF014AE)
+                                } else {
+                                    Color.White
+                                },
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
 
-
-                IconButton(
-                    onClick = onNext,
-                    enabled = controlsEnabled && song != null,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .offset(x = 64.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.SkipNext,
-                        contentDescription = "Next",
-                        tint = Color.White,
-                        modifier = Modifier.size(38.dp)
-                    )
+                    // More Options
+                    IconButton(
+                        onClick = { onMoreOptionsClick() },
+                        enabled = song != null
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MoreHoriz,
+                            contentDescription = "More Options",
+                            tint = Color.White,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
                 }
             }
         }
@@ -537,6 +875,7 @@ private fun formatDuration(milliseconds: Long): String {
         seconds
     )
 }
+
 
 
 
