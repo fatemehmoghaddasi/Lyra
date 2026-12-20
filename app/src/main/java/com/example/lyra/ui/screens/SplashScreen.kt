@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -32,26 +36,36 @@ import kotlin.time.Duration.Companion.milliseconds
 fun SplashScreen(
     onSplashFinished: () -> Unit
 ) {
+    var displayedText by remember { mutableStateOf("") }
+
     LaunchedEffect(Unit) {
-        delay(3000.milliseconds)
+        val text = "Lyra"
+
+        text.forEachIndexed { index, _ ->
+            displayedText = text.substring(0, index + 1)
+            delay(230.milliseconds)
+
+        }
+        delay(1780.milliseconds)
         onSplashFinished()
     }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF16001F),
-                        Color(0xFF08000D),
-                        Color(0xFF000000)
+                        Color(0xFF271033),
+                        Color(0xFF100B16),
+                        Color.Black
                     )
                 )
             ),
         contentAlignment = Alignment.BottomCenter
     ) {
         Image(
-            painter = painterResource(id = R.drawable.woman),
+            painter = painterResource(id = R.drawable.splash),
             contentDescription = "Lyra background",
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
@@ -62,7 +76,7 @@ fun SplashScreen(
             modifier = Modifier.padding(bottom = 100.dp)
         ) {
             Text(
-                text = "Lyra",
+                text = displayedText,
                 fontSize = 64.sp,
                 fontFamily = FontFamily.Cursive,
                 fontWeight = FontWeight.Bold,
@@ -75,7 +89,6 @@ fun SplashScreen(
                     )
                 )
             )
-
 
             Spacer(modifier = Modifier.height(12.dp))
 

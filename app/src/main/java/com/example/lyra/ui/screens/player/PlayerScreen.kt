@@ -51,13 +51,19 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,13 +79,18 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.example.data.model.Music
+import com.example.lyra.R
 import com.example.lyra.playback.PlaybackState
+import kotlinx.coroutines.launch
 import java.util.Locale
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,8 +99,8 @@ fun PlayerScreen(
     onBackClick: () -> Unit,
     viewModel: PlayerViewModel
 ) {
-
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val playlists by viewModel.playlists.collectAsStateWithLifecycle(initialValue = emptyList())
 
     val playback = uiState.playbackState
 
@@ -105,14 +116,24 @@ fun PlayerScreen(
     val amplitude = uiState.amplitude
 
     var showControls by remember { mutableStateOf(false) }
-
     var showLyrics by remember { mutableStateOf(false) }
-
     var showMoreOptions by remember { mutableStateOf(false) }
+    var showPlaylistContent by remember { mutableStateOf(false) }
+    var showCreatePlaylist by remember { mutableStateOf(false) }
 
     val lyricListState = rememberLazyListState()
-
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    val moreOptionsSheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true
+    )
+
+    val scope = rememberCoroutineScope()
+
+    var pendingDuplicateMessage by remember {
+        mutableStateOf(false)
+    }
 
     LaunchedEffect(
         uiState.currentLyricIndex,
@@ -123,6 +144,33 @@ fun PlayerScreen(
 
         if (showLyrics && index in uiState.lyricLines.indices) {
             lyricListState.animateScrollToItem(index)
+        }
+    }
+
+    LaunchedEffect(viewModel) {
+        viewModel.addMusicResult.collect { isAdded ->
+            if (!isAdded) {
+                pendingDuplicateMessage = true
+            }
+        }
+    }
+
+    LaunchedEffect(
+        pendingDuplicateMessage,
+        showMoreOptions,
+        moreOptionsSheetState.isVisible
+    ) {
+        if (
+            pendingDuplicateMessage &&
+            !showMoreOptions &&
+            !moreOptionsSheetState.isVisible
+        ) {
+            snackbarHostState.showSnackbar(
+                message = "This song is already in this playlist",
+                duration = SnackbarDuration.Short
+            )
+
+            pendingDuplicateMessage = false
         }
     }
 
@@ -153,13 +201,17 @@ fun PlayerScreen(
                     .clipToBounds()
             ) {
                 AsyncImage(
-                    model = playback.currentMusic.imageUrl,
+                    model = ImageRequest.Builder(context)
+                        .data(playback.currentMusic.imageUrl)
+                        .crossfade(true)
+                        .error(R.drawable.default_music_cover)
+                        .fallback(R.drawable.default_music_cover)
+                        .build(),
                     contentDescription = playback.currentMusic.title,
-                    modifier = Modifier
-                        .fillMaxSize(),
-
+                    modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )
+
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -179,9 +231,7 @@ fun PlayerScreen(
 
                 Box(
                     modifier = Modifier
-                        .align(
-                            Alignment.Center
-                        )
+                        .align(Alignment.Center)
                         .offset(y = (-80).dp)
                         .fillMaxWidth()
                         .padding(horizontal = 28.dp, vertical = 120.dp)
@@ -194,7 +244,7 @@ fun PlayerScreen(
                     when {
                         uiState.isLoadingLyrics -> {
                             CircularProgressIndicator(
-                                color = Color(0xFFF014AE)
+                                color = Color(0xFFB36ACB)
                             )
                         }
 
@@ -202,6 +252,8 @@ fun PlayerScreen(
                             Text(
                                 text = uiState.lyricsError ?: "",
                                 color = Color.White,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Normal,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -220,17 +272,13 @@ fun PlayerScreen(
                                     Text(
                                         text = line.text,
                                         color = if (isCurrentLine) {
-                                            Color(0xFFF014AE)
+                                            Color(0xFFB36ACB)
                                         } else {
                                             Color.White.copy(alpha = 0.55f)
                                         },
-                                        fontSize = if (isCurrentLine) 20.sp else 17.sp,
-                                        lineHeight = 30.sp,
-                                        fontWeight = if (isCurrentLine) {
-                                            FontWeight.Bold
-                                        } else {
-                                            FontWeight.Medium
-                                        },
+                                        fontSize = if (isCurrentLine) 17.sp else 14.sp,
+                                        lineHeight = 25.sp,
+                                        fontWeight = FontWeight.Normal,
                                         textAlign = TextAlign.Center,
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -244,6 +292,8 @@ fun PlayerScreen(
                             Text(
                                 text = "Instrumental",
                                 color = Color.White,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Normal,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -252,8 +302,9 @@ fun PlayerScreen(
                             Text(
                                 text = uiState.lyrics?.plainLyrics.orEmpty(),
                                 color = Color.White,
-                                fontSize = 17.sp,
-                                lineHeight = 28.sp,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Normal,
+                                lineHeight = 25.sp,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -262,14 +313,14 @@ fun PlayerScreen(
                             Text(
                                 text = "Synced lyrics not available",
                                 color = Color.White,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Normal,
                                 textAlign = TextAlign.Center
                             )
                         }
                     }
                 }
             }
-
-
         }
 
         IconButton(
@@ -285,7 +336,7 @@ fun PlayerScreen(
                 imageVector = Icons.Default.ChevronLeft,
                 contentDescription = "Back",
                 tint = Color.White,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(26.dp)
             )
         }
 
@@ -293,7 +344,7 @@ fun PlayerScreen(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .padding(bottom = 24.dp),
+                .padding(bottom = 40.dp),
             playback = playback,
             showControls = showControls,
             showLyrics = showLyrics,
@@ -314,12 +365,30 @@ fun PlayerScreen(
             onLyricsClick = { showLyrics = !showLyrics },
             onMoreOptionsClick = { showMoreOptions = true }
         )
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 160.dp)
+        ) { data ->
+            Snackbar(
+                snackbarData = data,
+                shape = RoundedCornerShape(18.dp),
+                containerColor = Color(0xFF30203B),
+                contentColor = Color.White
+            )
+        }
     }
+
     if (showMoreOptions) {
+
         ModalBottomSheet(
             onDismissRequest = {
                 showMoreOptions = false
+                showPlaylistContent = false
             },
+            sheetState = moreOptionsSheetState,
             containerColor = Color(0xFF1A0B24),
             contentColor = Color.White,
             dragHandle = {
@@ -333,114 +402,174 @@ fun PlayerScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 24.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AsyncImage(
-                        model = playback.currentMusic?.imageUrl,
-                        contentDescription = playback.currentMusic?.title,
+                if (!showPlaylistContent) {
+
+                    Row(
                         modifier = Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(10.dp)),
-                        contentScale = ContentScale.Crop
-                    )
-
-                    Spacer(modifier = Modifier.width(14.dp))
-
-                    Column {
-                        Text(
-                            text = playback.currentMusic?.title ?: "",
-                            color = Color.White,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1
+                            .fillMaxWidth()
+                            .padding(bottom = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AsyncImage(
+                            model = ImageRequest.Builder(context)
+                                .data(playback.currentMusic?.imageUrl)
+                                .crossfade(true)
+                                .error(R.drawable.default_music_cover)
+                                .fallback(R.drawable.default_music_cover)
+                                .build(),
+                            contentDescription = playback.currentMusic?.title,
+                            modifier = Modifier
+                                .size(56.dp)
+                                .clip(RoundedCornerShape(10.dp)),
+                            contentScale = ContentScale.Crop
                         )
 
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.width(12.dp))
+
+                        Column {
+                            Text(
+                                text = playback.currentMusic?.title ?: "",
+                                color = Color.White,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Normal,
+                                maxLines = 1
+                            )
+
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            Text(
+                                text = playback.currentMusic?.artist ?: "",
+                                color = Color(0xFFB9A7C5),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Normal,
+                                maxLines = 1
+                            )
+                        }
+                    }
+
+                    HorizontalDivider(
+                        color = Color(0xFF55365F)
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                showPlaylistContent = true
+                            }
+                            .padding(vertical = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.PlaylistAdd,
+                            contentDescription = "Add to Playlist",
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp)
+                        )
+
+                        Spacer(modifier = Modifier.width(16.dp))
 
                         Text(
-                            text = playback.currentMusic?.artist ?: "",
-                            color = Color(0xFFB9A7C5),
-                            fontSize = 13.sp,
-                            maxLines = 1
+                            text = "Add to Playlist",
+                            color = Color.White,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Normal
                         )
                     }
-                }
-                HorizontalDivider(
-                    color = Color(0xFF55365F)
-                )
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            showMoreOptions = false
-                            // Add to Playlist action will be added next
-                        }
-                        .padding(vertical = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlaylistAdd,
-                        contentDescription = "Add to Playlist",
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp)
+                    HorizontalDivider(
+                        color = Color(0xFF55365F)
                     )
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                val music = playback.currentMusic
 
-                    Text(
-                        text = "Add to Playlist",
-                        color = Color.White,
-                        fontSize = 16.sp
-                    )
-                }
-                HorizontalDivider(
-                    color = Color(0xFF55365F)
-                )
+                                if (music != null) {
+                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(
+                                            Intent.EXTRA_TEXT,
+                                            "${music.title} - ${music.artist}\n${music.audioUrl}"
+                                        )
+                                    }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            val music = playback.currentMusic
-
-                            if (music != null) {
-                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(
-                                        Intent.EXTRA_TEXT,
-                                        "${music.title} - ${music.artist}\n${music.audioUrl}"
+                                    context.startActivity(
+                                        Intent.createChooser(shareIntent, "Share Music")
                                     )
                                 }
 
-                                context.startActivity(
-                                    Intent.createChooser(shareIntent, "Share Music")
-                                )
+                                showMoreOptions = false
                             }
+                            .padding(vertical = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Share",
+                            tint = Color.White,
+                            modifier = Modifier.size(24.dp)
+                        )
 
-                            showMoreOptions = false
-                        }
-                        .padding(vertical = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Share,
-                        contentDescription = "Share",
-                        tint = Color.White,
-                        modifier = Modifier.size(24.dp)
-                    )
+                        Spacer(modifier = Modifier.width(16.dp))
 
-                    Spacer(modifier = Modifier.width(16.dp))
+                        Text(
+                            text = "Share",
+                            color = Color.White,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Normal
+                        )
+                    }
+                } else {
 
                     Text(
-                        text = "Share",
+                        text = "Choose a Playlist",
                         color = Color.White,
-                        fontSize = 16.sp
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Normal,
+                        modifier = Modifier.padding(vertical = 20.dp)
                     )
+
+                    if (playlists.isEmpty()) {
+                        Text(
+                            text = "No playlists yet",
+                            color = Color.LightGray,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Normal,
+                            modifier = Modifier.padding(vertical = 16.dp)
+                        )
+                    } else {
+                        playlists.forEach { playlist ->
+                            Text(
+                                text = playlist.name,
+                                color = Color.White,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Normal,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        val music = playback.currentMusic
+
+                                        if (music != null) {
+                                            viewModel.addMusicToPlaylist(
+                                                playlistId = playlist.id,
+                                                musicId = music.id
+                                            )
+
+                                            scope.launch {
+                                                moreOptionsSheetState.hide()
+
+                                                showMoreOptions = false
+                                                showPlaylistContent = false
+                                            }
+                                        }
+                                    }
+                                    .padding(vertical = 16.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -479,7 +608,6 @@ private fun NowPlayingSection(
     }
 
     LaunchedEffect(playback.currentPosition, song?.id) {
-
         if (!isSeeking) {
             sliderPosition = playback.currentPosition.toFloat()
         }
@@ -497,28 +625,28 @@ private fun NowPlayingSection(
             Text(
                 text = song?.title ?: "Select a song",
                 color = Color.White,
-                fontSize = 23.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Normal,
                 maxLines = 1
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             Text(
                 text = song?.artist ?: "",
                 color = Color(0xFFB9A7C5),
-                fontSize = 15.sp
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Normal
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(24.dp))
         }
 
         // Waveform Progress
-
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(36.dp)
+                .height(34.dp)
                 .pointerInput(duration) {
                     detectTapGestures { offset ->
                         if (controlsEnabled && song != null && duration > 0) {
@@ -557,7 +685,6 @@ private fun NowPlayingSection(
 
             val progress = if (duration > 0) {
                 (sliderPosition / duration.toFloat()).coerceIn(0f, 1f)
-
             } else {
                 0f
             }
@@ -584,7 +711,7 @@ private fun NowPlayingSection(
                 val y = (size.height - barHeight) / 2
 
                 val barColor = if (x <= progress) {
-                    Color(0xFFF014AE)
+                    Color(0xFFB36ACB)
                 } else {
                     Color(0xFF55365F)
                 }
@@ -614,17 +741,19 @@ private fun NowPlayingSection(
             Text(
                 text = formatDuration(sliderPosition.toLong()),
                 color = Color.LightGray,
-                fontSize = 12.sp
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Normal
             )
 
             Text(
                 text = formatDuration(duration),
                 color = Color.LightGray,
-                fontSize = 12.sp
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Normal
             )
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         // Playback Controls
         if (showControls) {
@@ -638,7 +767,7 @@ private fun NowPlayingSection(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(68.dp),
+                        .height(64.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -652,11 +781,11 @@ private fun NowPlayingSection(
                             imageVector = Icons.Default.RepeatOne,
                             contentDescription = "Repeat One",
                             tint = if (playback.isRepeatOne) {
-                                Color(0xFFF014AE)
+                                Color(0xFFB36ACB)
                             } else {
                                 Color.White
                             },
-                            modifier = Modifier.size(24.dp)
+                            modifier = Modifier.size(22.dp)
                         )
                     }
 
@@ -669,7 +798,7 @@ private fun NowPlayingSection(
                             imageVector = Icons.Default.SkipPrevious,
                             contentDescription = "Previous",
                             tint = Color.White,
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(30.dp)
                         )
                     }
 
@@ -677,10 +806,10 @@ private fun NowPlayingSection(
                     FilledIconButton(
                         onClick = onPlayPause,
                         enabled = controlsEnabled && song != null,
-                        modifier = Modifier.size(60.dp),
+                        modifier = Modifier.size(56.dp),
                         shape = CircleShape,
                         colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = Color(0xFFF014AE),
+                            containerColor = Color(0xFFB36ACB),
                             contentColor = Color.White,
                             disabledContainerColor = Color(0xFF55365F)
                         )
@@ -692,7 +821,7 @@ private fun NowPlayingSection(
                                 Icons.Default.PlayArrow
                             },
                             contentDescription = "Play or Pause",
-                            modifier = Modifier.size(36.dp)
+                            modifier = Modifier.size(32.dp)
                         )
                     }
 
@@ -705,7 +834,7 @@ private fun NowPlayingSection(
                             imageVector = Icons.Default.SkipNext,
                             contentDescription = "Next",
                             tint = Color.White,
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(30.dp)
                         )
                     }
 
@@ -722,11 +851,11 @@ private fun NowPlayingSection(
                             },
                             contentDescription = "Favorite",
                             tint = if (isFavorite) {
-                                Color(0xFFF014AE)
+                                Color(0xFFB36ACB)
                             } else {
                                 Color.White
                             },
-                            modifier = Modifier.size(26.dp)
+                            modifier = Modifier.size(24.dp)
                         )
                     }
                 }
@@ -735,7 +864,7 @@ private fun NowPlayingSection(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(44.dp),
+                        .height(40.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -752,22 +881,22 @@ private fun NowPlayingSection(
                                 imageVector = Icons.Default.ChatBubbleOutline,
                                 contentDescription = "Lyrics",
                                 tint = if (showLyrics) {
-                                    Color(0xFFF014AE)
+                                    Color(0xFFB36ACB)
                                 } else {
                                     Color.White
                                 },
-                                modifier = Modifier.size(28.dp)
+                                modifier = Modifier.size(24.dp)
                             )
 
                             Icon(
                                 imageVector = Icons.Default.FormatQuote,
                                 contentDescription = null,
                                 tint = if (showLyrics) {
-                                    Color(0xFFF014AE)
+                                    Color(0xFFB36ACB)
                                 } else {
                                     Color.White
                                 },
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(14.dp)
                             )
                         }
                     }
@@ -781,7 +910,7 @@ private fun NowPlayingSection(
                             imageVector = Icons.Default.MoreHoriz,
                             contentDescription = "More Options",
                             tint = Color.White,
-                            modifier = Modifier.size(28.dp)
+                            modifier = Modifier.size(24.dp)
                         )
                     }
                 }
@@ -798,10 +927,11 @@ private fun PlaylistSongItem(
     isEnabled: Boolean,
     onClick: () -> Unit
 ) {
+    val context = LocalContext.current
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (isSelected) {
                 MaterialTheme.colorScheme.secondaryContainer
@@ -818,12 +948,17 @@ private fun PlaylistSongItem(
                     enabled = isEnabled,
                     onClick = onClick
                 )
-                .padding(12.dp),
+                .padding(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
 
             AsyncImage(
-                model = song.imageUrl,
+                model = ImageRequest.Builder(context)
+                    .data(song.imageUrl)
+                    .crossfade(true)
+                    .error(R.drawable.default_music_cover)
+                    .fallback(R.drawable.default_music_cover)
+                    .build(),
                 contentDescription = song.title,
                 modifier = Modifier
                     .size(56.dp)
@@ -831,7 +966,7 @@ private fun PlaylistSongItem(
                 contentScale = ContentScale.Crop
             )
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(10.dp))
 
             Column(
                 modifier = Modifier.weight(1f)
@@ -839,13 +974,19 @@ private fun PlaylistSongItem(
 
                 Text(
                     text = song.title,
-                    style = MaterialTheme.typography.titleMedium
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Normal,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
 
                 Text(
                     text = song.artist,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -854,12 +995,14 @@ private fun PlaylistSongItem(
                 Text(
                     text = "Playing",
                     color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelMedium
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal
                 )
             }
         }
     }
 }
+
 
 private fun formatDuration(milliseconds: Long): String {
 
@@ -875,10 +1018,3 @@ private fun formatDuration(milliseconds: Long): String {
         seconds
     )
 }
-
-
-
-
-
-
-

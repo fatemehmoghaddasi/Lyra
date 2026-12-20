@@ -3,7 +3,9 @@ package com.example.lyra.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,12 +25,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.example.lyra.R
 import com.example.lyra.ui.screens.player.PlayerViewModel
 
 @Composable
@@ -37,8 +43,9 @@ fun RecentlyPlayedScreen(
     viewModel: PlayerViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
@@ -50,50 +57,68 @@ fun RecentlyPlayedScreen(
                     )
                 )
             )
-            .padding(20.dp)
     ) {
-        Text(
-            text = "Recently Played",
-            color = Color.White,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(vertical = 20.dp)
-        )
-
         LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp),
+            contentPadding = PaddingValues(bottom = 190.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(uiState.recentlyPlayedMusics) { music ->
+            item {
+                Text(
+                    text = "Recently Played",
+                    color = Color.White,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Normal,
+                    modifier = Modifier.padding(
+                        top = 48.dp,
+                        bottom = 6.dp
+                    )
+                )
+            }
+
+            items(
+                items = uiState.recentlyPlayedMusics,
+                key = { it.id }
+            ) { music ->
 
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(70.dp)
+                        .height(68.dp)
                         .clickable {
                             onMusicClick(music.id)
                         },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AsyncImage(
-                        model = music.imageUrl,
+                        model = ImageRequest.Builder(context)
+                            .data(music.imageUrl)
+                            .crossfade(true)
+                            .error(R.drawable.default_music_cover)
+                            .fallback(R.drawable.default_music_cover)
+                            .build(),
                         contentDescription = music.title,
                         modifier = Modifier
-                            .size(60.dp)
+                            .size(58.dp)
                             .clip(RoundedCornerShape(10.dp)),
                         contentScale = ContentScale.Crop
                     )
 
                     Column(
                         modifier = Modifier
-                            .padding(start = 12.dp)
+                            .padding(start = 10.dp)
                             .weight(1f),
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
                             text = music.title,
                             color = Color.White,
-                            fontSize = 19.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
 
                         Spacer(modifier = Modifier.height(5.dp))
@@ -101,7 +126,10 @@ fun RecentlyPlayedScreen(
                         Text(
                             text = music.artist,
                             color = Color.LightGray,
-                            fontSize = 19.sp
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

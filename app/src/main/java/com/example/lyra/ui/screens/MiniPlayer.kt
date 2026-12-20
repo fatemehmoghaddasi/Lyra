@@ -22,11 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.lyra.playback.PlaybackState
+
 
 @Composable
 fun MiniPlayer(
@@ -39,20 +41,20 @@ fun MiniPlayer(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF16001F))
+            .background(Color(0xFF08000D))
             .clickable { onClick() }
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(
                 model = music.imageUrl,
                 contentDescription = music.title,
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(44.dp)
                     .clip(RoundedCornerShape(8.dp)),
                 contentScale = ContentScale.Crop
             )
@@ -60,14 +62,15 @@ fun MiniPlayer(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 12.dp)
+                    .padding(horizontal = 10.dp)
             ) {
                 Text(
                     text = music.title,
                     color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    fontSize = 17.sp
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Normal
                 )
 
                 Text(
@@ -75,7 +78,8 @@ fun MiniPlayer(
                     color = Color.LightGray,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    fontSize = 15.sp
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Normal
                 )
             }
 
@@ -89,7 +93,8 @@ fun MiniPlayer(
                         Icons.Default.PlayArrow
                     },
                     contentDescription = "Play/Pause",
-                    tint = Color.White
+                    tint = Color.White,
+                    modifier = Modifier.size(24.dp)
                 )
             }
         }
@@ -106,7 +111,7 @@ fun MiniPlayer(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(2.dp),
-            color = Color(0xFFF014AE),
+            color = Color(0xFFB36ACB),
             trackColor = Color(0xFF403044)
         )
     }

@@ -8,6 +8,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
@@ -22,44 +23,11 @@ private val LightColorScheme = lightColorScheme(
     tertiary = Pink40
 
 )
-/*private val LyraTypography = Typography(
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Cursive
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = FontFamily.Cursive
-    ),
-    bodySmall = TextStyle(
-        fontFamily = FontFamily.Cursive
-    ),
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Cursive
-    ),
-    titleMedium = TextStyle(
-        fontFamily = FontFamily.Cursive
-    ),
-    titleSmall = TextStyle(
-        fontFamily = FontFamily.Cursive
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = FontFamily.Cursive
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = FontFamily.Cursive
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = FontFamily.Cursive
-    ),
-    labelLarge = TextStyle(
-        fontFamily = FontFamily.Cursive
-    ),
-    labelMedium = TextStyle(
-        fontFamily = FontFamily.Cursive
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Cursive
-    )
-)*/
+
+val LyraPurple = Color(0xFFB36ACB)
+val SheetBackground = Color(0xFF302238)
+
+
 
 @Composable
 fun LyraTheme(

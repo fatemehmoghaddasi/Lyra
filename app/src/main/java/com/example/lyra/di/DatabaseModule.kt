@@ -2,11 +2,16 @@ package com.example.lyra.di
 
 import android.content.Context
 import androidx.room.Room
+import com.example.data.local.DeletedLocalMusicDao
 import com.example.data.local.LyraDatabase
 import com.example.data.local.PlaylistDao
+import com.example.data.local.PlaylistFavoriteDao
 import com.example.data.local.RecentlyPlayedDao
 import com.example.data.migration.MIGRATION_1_2
 import com.example.data.migration.MIGRATION_2_3
+import com.example.data.migration.MIGRATION_3_4
+import com.example.data.migration.MIGRATION_4_5
+import com.example.data.migration.MIGRATION_5_6
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -29,7 +34,11 @@ class DatabaseModule {
         )
             .addMigrations(
                 MIGRATION_1_2,
-                MIGRATION_2_3
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5,
+                MIGRATION_5_6
+
             )
             .build()
     }
@@ -49,6 +58,24 @@ class DatabaseModule {
     ): PlaylistDao {
         return database.playlistDao()
     }
+
+
+    @Provides
+    @Singleton
+    fun providePlaylistFavoriteDao(
+        database: LyraDatabase
+    ): PlaylistFavoriteDao {
+        return database.playlistFavoriteDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideDeletedLocalMusicDao(
+        database: LyraDatabase
+    ): DeletedLocalMusicDao {
+        return database.deletedLocalMusicDao()
+    }
+
 }
 
 

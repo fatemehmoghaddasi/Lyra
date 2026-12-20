@@ -4,13 +4,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
@@ -44,7 +47,7 @@ fun ArtistScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
@@ -56,21 +59,32 @@ fun ArtistScreen(
                     )
                 )
             )
-            .padding(20.dp)
     ) {
-        Text(
-            text = "All Artists",
-            color = Color.White,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(vertical = 20.dp)
-        )
-
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+            contentPadding = PaddingValues(bottom = 190.dp)
         ) {
+
+            item(
+                span = { GridItemSpan(maxLineSpan) }
+            ) {
+                Text(
+                    text = "All Artists",
+                    color = Color.White,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Normal,
+                    modifier = Modifier.padding(
+                        top = 48.dp,
+                        bottom = 18.dp
+                    )
+                )
+            }
+
             items(uiState.artists) { artist ->
 
                 val imageResId = remember(artist.imageName) {
@@ -82,30 +96,30 @@ fun ArtistScreen(
                 }
 
                 Column(
-                    modifier = Modifier
-                        .clickable {
-                            onArtistClick(artist.id)
-                        },
+                    modifier = Modifier.clickable {
+                        onArtistClick(artist.id)
+                    },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+
                     if (imageResId != 0) {
                         Image(
                             painter = painterResource(imageResId),
                             contentDescription = artist.name,
                             modifier = Modifier
-                                .size(90.dp)
+                                .size(76.dp)
                                 .clip(CircleShape),
                             contentScale = ContentScale.Crop
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
                         text = artist.name,
                         color = Color.White,
-                        fontSize = 23.sp,
-                        fontWeight = FontWeight.Medium,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Normal,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -113,5 +127,5 @@ fun ArtistScreen(
             }
         }
     }
-
 }
+

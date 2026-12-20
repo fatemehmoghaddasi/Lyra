@@ -7,7 +7,10 @@ import kotlinx.coroutines.flow.Flow
 interface PlaylistRepository {
     fun getAllPlaylists(): Flow<List<PlaylistEntity>>
 
-    suspend fun createPlaylist(name: String)
+    suspend fun createPlaylist(
+        name: String,
+        imageUri: String? = null
+    )
 
     suspend fun deletePlaylist(playlist: PlaylistEntity)
 
@@ -16,10 +19,30 @@ interface PlaylistRepository {
     suspend fun addMusicToPlaylist(
         playlistId: Int,
         musicId: String
-    )
+    ): Boolean
 
     suspend fun removeMusicFromPlaylist(
         playlistId: Int,
         musicId: String
     )
+
+    suspend fun updatePlaylistCover(
+        playlistId: Int,
+        imageUri: String?
+    )
+
+    suspend fun updatePlaylistName(
+        playlistId: Int,
+        newName: String
+    )
+
+
+    fun getFavoritePlaylistIds(): Flow<List<Int>>
+
+    fun isPlaylistFavorite(playlistId: Int): Flow<Boolean>
+
+    suspend fun addFavoritePlaylist(playlistId: Int)
+
+    suspend fun removeFavoritePlaylist(playlistId: Int)
+
 }

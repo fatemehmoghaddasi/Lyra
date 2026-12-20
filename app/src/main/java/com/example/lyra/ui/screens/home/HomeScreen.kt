@@ -39,6 +39,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -47,16 +48,16 @@ import coil.compose.AsyncImage
 import com.example.lyra.ui.screens.artist.ArtistViewModel
 import com.example.lyra.ui.screens.player.PlayerViewModel
 
+
 @SuppressLint("DiscouragedApi")
 @Composable
 fun HomeScreen(
     onMusicClick: (String) -> Unit,
-    onArtistClick : (String) -> Unit,
+    onArtistClick: (String) -> Unit,
     onSeeAllArtistsClick: () -> Unit,
     onSeeAllRecentlyPlayedClick: () -> Unit,
     artistViewModel: ArtistViewModel = hiltViewModel(),
     playerViewModel: PlayerViewModel = hiltViewModel()
-
 ) {
     val uiState by artistViewModel.uiState.collectAsStateWithLifecycle()
     val playerUiState by playerViewModel.uiState.collectAsStateWithLifecycle()
@@ -67,27 +68,30 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .padding(bottom = 190.dp)
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF16001F),
-                        Color(0xFF08000D),
-                        Color(0xFF000000)
+                        Color(0xFF271033),
+                        Color(0xFF100B16),
+                        Color.Black
                     )
                 )
             )
     ) {
+
+        // Lyra Logo
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 40.dp),
+                .padding(horizontal = 20.dp, vertical = 36.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = "Lyra",
-                fontSize = 50.sp,
+                fontSize = 42.sp,
                 fontFamily = FontFamily.Cursive,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.Normal,
                 color = Color.White,
                 style = TextStyle(
                     shadow = Shadow(
@@ -99,6 +103,7 @@ fun HomeScreen(
             )
         }
 
+        // Artists Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -107,23 +112,27 @@ fun HomeScreen(
         ) {
             Text(
                 text = "Artists",
-                fontSize = 25.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Normal,
                 color = Color.White
             )
 
             Spacer(modifier = Modifier.weight(1f))
 
             TextButton(
-                onClick = { onSeeAllArtistsClick() }, contentPadding = PaddingValues(0.dp)
+                onClick = { onSeeAllArtistsClick() },
+                contentPadding = PaddingValues(0.dp)
             ) {
                 Text(
                     text = "See All",
                     color = Color(0xFFE000FF),
-                    fontSize = 18.sp
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal
                 )
             }
         }
+
+        // Artists List
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(20.dp)
@@ -150,7 +159,7 @@ fun HomeScreen(
                             painter = painterResource(id = imageResId),
                             contentDescription = artist.name,
                             modifier = Modifier
-                                .size(76.dp)
+                                .size(72.dp)
                                 .clip(CircleShape),
                             contentScale = ContentScale.Crop
                         )
@@ -161,12 +170,14 @@ fun HomeScreen(
                     Text(
                         text = artist.name,
                         color = Color.White,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.Medium
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Normal
                     )
                 }
             }
         }
+
+        // Recently Played Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -175,24 +186,27 @@ fun HomeScreen(
         ) {
             Text(
                 text = "Recently Played",
-                fontSize = 25.sp,
-                fontWeight = FontWeight.Bold,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Normal,
                 color = Color.White
             )
 
             Spacer(modifier = Modifier.weight(1f))
 
             TextButton(
-                onClick = { onSeeAllRecentlyPlayedClick()},
+                onClick = { onSeeAllRecentlyPlayedClick() },
                 contentPadding = PaddingValues(0.dp)
             ) {
                 Text(
                     text = "See All",
                     color = Color(0xFFE000FF),
-                    fontSize = 18.sp
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal
                 )
             }
         }
+
+        // Recently Played Music List
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -204,33 +218,34 @@ fun HomeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(70.dp)
+                        .height(68.dp)
                         .clickable {
                             onMusicClick(music.id)
                         },
-
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AsyncImage(
                         model = music.imageUrl,
                         contentDescription = music.title,
                         modifier = Modifier
-                            .size(60.dp)
+                            .size(58.dp)
                             .clip(RoundedCornerShape(10.dp)),
                         contentScale = ContentScale.Crop
                     )
 
                     Column(
                         modifier = Modifier
-                            .padding(start = 12.dp)
+                            .padding(start = 10.dp)
                             .weight(1f),
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
                             text = music.title,
                             color = Color.White,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
 
                         Spacer(modifier = Modifier.height(5.dp))
@@ -238,20 +253,15 @@ fun HomeScreen(
                         Text(
                             text = music.artist,
                             color = Color.LightGray,
-                            fontSize = 15.sp
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-
                 }
             }
         }
-
     }
 }
-
-
-
-
-
-
 

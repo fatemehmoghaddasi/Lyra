@@ -55,5 +55,23 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    fun hideMusics(musicIds: List<String>) {
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    localMusicRepository.hideMusics(musicIds)
+                }
 
+                loadLocalMusics()
+
+            } catch (exception: Exception) {
+                _uiState.update {
+                    it.copy(
+                        errorMessage = exception.message
+                            ?: "Could not hide selected music"
+                    )
+                }
+            }
+        }
+    }
 }

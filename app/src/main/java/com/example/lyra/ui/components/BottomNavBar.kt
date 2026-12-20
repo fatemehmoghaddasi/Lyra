@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -16,6 +17,7 @@ import com.example.lyra.navigation.ArtistDetailRoute
 import com.example.lyra.navigation.FavoritesRoute
 import com.example.lyra.navigation.HomeRoute
 import com.example.lyra.navigation.LibraryRoute
+import com.example.lyra.navigation.PlaylistRoute
 
 @Composable
 fun BottomNavBar(
@@ -24,10 +26,10 @@ fun BottomNavBar(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
-    NavigationBar (
+    NavigationBar(
         containerColor = Color.Black,
         contentColor = Color.White
-    ){
+    ) {
         bottomNavItems.forEach { item ->
             NavigationBarItem(
                 selected = when (item.route) {
@@ -37,14 +39,14 @@ fun BottomNavBar(
                     ArtistDetailRoute ->
                         currentDestination?.hasRoute<ArtistDetailRoute>() == true
 
-                   // PlayerRoute ->
-                     //   currentDestination?.hasRoute<PlayerRoute>() == true
-
                     FavoritesRoute ->
                         currentDestination?.hasRoute<FavoritesRoute>() == true
 
                     LibraryRoute ->
                         currentDestination?.hasRoute<LibraryRoute>() == true
+
+                    PlaylistRoute ->
+                        currentDestination?.hasRoute<PlaylistRoute>() == true
 
                     else -> false
                 },
@@ -60,14 +62,18 @@ fun BottomNavBar(
                     )
                 },
                 label = {
-                    Text(item.title, fontSize = 16.sp)
+                    Text(
+                        text = item.title,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Normal
+                    )
                 },
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = Color.White,
                     selectedTextColor = Color.White,
                     unselectedIconColor = Color.Gray,
                     unselectedTextColor = Color.Gray,
-                    indicatorColor = Color(0xFF5E2B75)
+                    indicatorColor = Color.Transparent
                 )
             )
         }

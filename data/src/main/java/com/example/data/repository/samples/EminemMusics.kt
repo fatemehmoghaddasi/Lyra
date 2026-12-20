@@ -54,7 +54,7 @@ val eminemMusics = listOf(
     ),
     Music(
         id = "eminem_8",
-        title = "Eminem-You Gon_ Learn (feat. Royce Da 5_9_ _ White Gold)",
+        title = "Eminem-You Gon_ Learn",
         artist = "Eminem",
         audioUrl = "https://aod.musiciom.ir/full/Eminem/Eminem-You%20Gon_%20Learn%20%28feat.%20Royce%20Da%205_9_%20_%20White%20Gold%29.mp3?host=dibasmusic.com ",
         imageUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQDNxpj93Cplj_vi2JMu38IC3ndi4esy_BIo7Ub-Zqc8w&s=10"

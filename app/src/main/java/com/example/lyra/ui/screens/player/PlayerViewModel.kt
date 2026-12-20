@@ -14,8 +14,10 @@ import com.example.lyra.domain.repository.PlaylistRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -37,6 +39,9 @@ class PlayerViewModel @Inject constructor(
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
 
     val playlists = playlistRepository.getAllPlaylists()
+
+    private val _addMusicResult = MutableSharedFlow<Boolean>()
+    val addMusicResult = _addMusicResult.asSharedFlow()
     private var lastSavedMusicId: String? = null
     private var lastLyricsMusicId: String? = null
     private fun loadLyrics(music: Music) {
@@ -290,10 +295,12 @@ class PlayerViewModel @Inject constructor(
     }
     fun addMusicToPlaylist(playlistId: Int, musicId: String) {
         viewModelScope.launch {
-            playlistRepository.addMusicToPlaylist(
+            val isAdded = playlistRepository.addMusicToPlaylist(
                 playlistId = playlistId,
                 musicId = musicId
             )
+
+            _addMusicResult.emit(isAdded)
         }
     }
 

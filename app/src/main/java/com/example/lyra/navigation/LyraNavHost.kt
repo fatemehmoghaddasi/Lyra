@@ -13,6 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.example.lyra.ui.screens.ArtistScreen
 import com.example.lyra.ui.screens.FavoriteScreen
+import com.example.lyra.ui.screens.PlaylistDetailScreen
 import com.example.lyra.ui.screens.RecentlyPlayedScreen
 import com.example.lyra.ui.screens.SplashScreen
 import com.example.lyra.ui.screens.artist.ArtistDetailScreen
@@ -20,6 +21,7 @@ import com.example.lyra.ui.screens.home.HomeScreen
 import com.example.lyra.ui.screens.library.LibraryScreen
 import com.example.lyra.ui.screens.player.PlayerScreen
 import com.example.lyra.ui.screens.player.PlayerViewModel
+import com.example.lyra.ui.screens.playlist.PlaylistScreen
 import kotlinx.serialization.Serializable
 
 @Composable
@@ -83,6 +85,12 @@ fun LyraNavHost(
                     navController.navigate(
                         (PlayerRoute(musicId = music.id))
                     )
+                },
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onViewArtist = { artistId ->
+                    navController.navigate(ArtistDetailRoute(artistId))
                 }
             )
         }
@@ -132,7 +140,28 @@ fun LyraNavHost(
                 }
             )
         }
+        composable<PlaylistRoute> {
+            PlaylistScreen(
+                onPlaylistClick = { playlistId ->
+                    navController.navigate(
+                        PlaylistDetailRoute(playlistId)
+                    )
+                }
+            )
+        }
+        composable<PlaylistDetailRoute> { backStackEntry ->
+            val route = backStackEntry.toRoute<PlaylistDetailRoute>()
 
+            PlaylistDetailScreen(
+                playlistId = route.playlistId,
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onViewArtist = { artistId ->
+                    navController.navigate(ArtistDetailRoute(artistId))
+                }
+            )
+        }
     }
 }
 
@@ -162,5 +191,12 @@ data object ArtistRoute
 @Serializable
 data object RecentlyPlayedRoute
 
+@Serializable
+data object PlaylistRoute
+
+@Serializable
+data class PlaylistDetailRoute(
+    val playlistId: Int
+)
 
 

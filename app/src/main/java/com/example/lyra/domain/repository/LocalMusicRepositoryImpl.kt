@@ -4,6 +4,8 @@ import android.content.ContentUris
 import android.content.Context
 import android.provider.MediaStore
 import androidx.core.net.toUri
+import com.example.data.local.DeletedLocalMusicDao
+import com.example.data.local.entity.DeletedLocalMusicEntity
 import com.example.data.model.Music
 import dagger.hilt.android.qualifiers.ApplicationContext
 import jakarta.inject.Inject
@@ -11,9 +13,14 @@ import jakarta.inject.Singleton
 
 @Singleton
 class LocalMusicRepositoryImpl @Inject constructor(
-    @param:ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context,
+    private val deletedLocalMusicDao: DeletedLocalMusicDao
+
 ) : LocalMusicRepository {
-    override fun getLocalMusics(): List<Music> {
+    override suspend fun getLocalMusics(): List<Music> {
+        val deletedMusicIds = deletedLocalMusicDao
+            .getAllDeletedMusicIds()
+            .toSet()
         val musics = mutableListOf<Music>()
 
         val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
@@ -52,8 +59,13 @@ class LocalMusicRepositoryImpl @Inject constructor(
             )
 
             while (cursor.moveToNext()) {
-
                 val id = cursor.getLong(idColumn)
+                val musicId = "local_$id"
+
+                if (musicId in deletedMusicIds) {
+                    continue
+                }
+
                 val title = cursor.getString(titleColumn)
                 val artist = cursor.getString(artistColumn)
                 val albumId = cursor.getLong(albumIdColumn)
@@ -71,7 +83,7 @@ class LocalMusicRepositoryImpl @Inject constructor(
 
                 musics.add(
                     Music(
-                        id = "local_$id",
+                        id = musicId,
                         title = title,
                         artist = artist,
                         audioUrl = audioUri.toString(),
@@ -82,5 +94,15 @@ class LocalMusicRepositoryImpl @Inject constructor(
         }
 
         return musics
+    }
+
+    override suspend fun hideMusics(musicIds: List<String>) {
+        musicIds.forEach { musicId ->
+            deletedLocalMusicDao.insert(
+                DeletedLocalMusicEntity(
+                    musicId = musicId
+                )
+            )
+        }
     }
 }

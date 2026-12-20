@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.sp
 import com.example.lyra.R
 
 // Set of Material typography styles to start with
-private val KalamFontFamily = FontFamily(
+val KalamFontFamily = FontFamily(
     Font(R.font.kalam_regular, FontWeight.Normal),
     Font(R.font.kalam_bold, FontWeight.Bold)
 )

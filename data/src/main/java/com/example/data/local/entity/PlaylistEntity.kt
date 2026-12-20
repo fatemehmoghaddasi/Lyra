@@ -8,6 +8,7 @@ data class PlaylistEntity(
     @PrimaryKey(autoGenerate = true)
 
     val id: Int = 0,
-    val name: String
+    val name: String,
+    val imageUri: String? = null,
 )
 
