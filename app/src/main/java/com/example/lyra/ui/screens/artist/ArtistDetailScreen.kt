@@ -2,6 +2,7 @@ package com.example.lyra.ui.screens.artist
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,8 +33,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -79,10 +84,11 @@ fun ArtistDetailScreen(
                 .fillMaxSize()
                 .background(
                     brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xFF16001F),
-                            Color(0xFF08000D),
-                            Color.Black
+                        colorStops = arrayOf(
+                            0.0f to Color(0xFF09070D),
+                            0.35f to Color(0xFF130D1B),
+                            0.70f to Color(0xFF0C0912),
+                            1.0f to Color(0xFF07060A)
                         )
                     )
                 )
@@ -100,7 +106,26 @@ fun ArtistDetailScreen(
                     Image(
                         painter = painterResource(id = imageResId),
                         contentDescription = artist.name,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                compositingStrategy =
+                                    CompositingStrategy.Offscreen
+                            }
+                            .drawWithContent {
+                                drawContent()
+
+                                drawRect(
+                                    brush = Brush.verticalGradient(
+                                        colorStops = arrayOf(
+                                            0.0f to Color.Black,
+                                            0.5f to Color.Black,
+                                            1.0f to Color.Transparent
+                                        )
+                                    ),
+                                    blendMode = BlendMode.DstIn
+                                )
+                            },
                         contentScale = ContentScale.Crop
                     )
                 }
@@ -112,32 +137,20 @@ fun ArtistDetailScreen(
                         .padding(16.dp, top = 40.dp)
                         .size(44.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF30203B))
+                        .background(Color(0xFF30203B).copy(alpha = 0.75f))
+                        .border(
+                            1.dp,
+                            Color.White.copy(alpha = 0.10f),
+                            CircleShape
+                        )
                 ) {
                     Icon(
                         imageVector = Icons.Default.ChevronLeft,
                         contentDescription = "Back",
-                        tint = Color.White,
+                        tint = Color(0xFFF0EDF3),
                         modifier = Modifier.size(26.dp)
                     )
                 }
-
-                // Gradient over the bottom of the image
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp)
-                        .align(Alignment.BottomCenter)
-                        .background(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Transparent,
-                                    Color(0xFF16001F),
-                                    Color(0xFF08000D)
-                                )
-                            )
-                        )
-                )
 
                 // Artist Name
                 Text(
@@ -164,14 +177,14 @@ fun ArtistDetailScreen(
                 modifier = Modifier
                     .padding(
                         horizontal = 20.dp,
-                        vertical = 12.dp
+                        vertical = 4.dp
                     )
                     .width(150.dp)
                     .height(46.dp)
                     .align(Alignment.CenterHorizontally),
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFB36ACB)
+                    containerColor = Color(0xFFB99ACD)
                 )
             ) {
                 Icon(
@@ -196,7 +209,7 @@ fun ArtistDetailScreen(
                     .fillMaxWidth()
                     .padding(
                         horizontal = 20.dp,
-                        vertical = 8.dp
+                        vertical = 12.dp
                     ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -248,7 +261,7 @@ fun ArtistDetailScreen(
                         Icon(
                             imageVector = Icons.Default.PlayArrow,
                             contentDescription = "Play song",
-                            tint = Color(0xFFB36ACB),
+                            tint = Color(0xFFB99ACD),
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -257,3 +270,4 @@ fun ArtistDetailScreen(
         }
     }
 }
+

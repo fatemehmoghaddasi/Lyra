@@ -8,6 +8,7 @@ import com.example.data.local.entity.PlaylistEntity
 import com.example.data.local.entity.PlaylistFavoriteEntity
 import com.example.data.local.entity.PlaylistMusicEntity
 import com.example.data.local.entity.RecentlyPlayedEntity
+import com.example.data.local.entity.RecentlyPlayedPlaylistEntity
 
 @Database(
     entities = [
@@ -16,9 +17,10 @@ import com.example.data.local.entity.RecentlyPlayedEntity
         PlaylistEntity::class,
         PlaylistMusicEntity::class,
         PlaylistFavoriteEntity::class,
-        DeletedLocalMusicEntity::class
+        DeletedLocalMusicEntity::class,
+        RecentlyPlayedPlaylistEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = false
 )
 abstract class LyraDatabase : RoomDatabase() {
@@ -26,8 +28,9 @@ abstract class LyraDatabase : RoomDatabase() {
     abstract fun recentlyPlayedDao(): RecentlyPlayedDao
     abstract fun playlistDao(): PlaylistDao
     abstract fun playlistFavoriteDao(): PlaylistFavoriteDao
-
     abstract fun deletedLocalMusicDao(): DeletedLocalMusicDao
+
+    abstract fun recentlyPlayedPlaylistDao(): RecentlyPlayedPlaylistDao
 
 }
 

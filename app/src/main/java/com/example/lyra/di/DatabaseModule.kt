@@ -7,11 +7,13 @@ import com.example.data.local.LyraDatabase
 import com.example.data.local.PlaylistDao
 import com.example.data.local.PlaylistFavoriteDao
 import com.example.data.local.RecentlyPlayedDao
+import com.example.data.local.RecentlyPlayedPlaylistDao
 import com.example.data.migration.MIGRATION_1_2
 import com.example.data.migration.MIGRATION_2_3
 import com.example.data.migration.MIGRATION_3_4
 import com.example.data.migration.MIGRATION_4_5
 import com.example.data.migration.MIGRATION_5_6
+import com.example.data.migration.MIGRATION_6_7
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -37,7 +39,8 @@ class DatabaseModule {
                 MIGRATION_2_3,
                 MIGRATION_3_4,
                 MIGRATION_4_5,
-                MIGRATION_5_6
+                MIGRATION_5_6,
+                MIGRATION_6_7,
 
             )
             .build()
@@ -74,6 +77,14 @@ class DatabaseModule {
         database: LyraDatabase
     ): DeletedLocalMusicDao {
         return database.deletedLocalMusicDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideRecentlyPlayedPlaylistDao(
+        database: LyraDatabase
+    ): RecentlyPlayedPlaylistDao {
+        return database.recentlyPlayedPlaylistDao()
     }
 
 }

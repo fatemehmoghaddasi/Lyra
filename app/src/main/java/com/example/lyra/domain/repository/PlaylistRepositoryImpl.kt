@@ -2,15 +2,18 @@ package com.example.lyra.domain.repository
 
 import com.example.data.local.PlaylistDao
 import com.example.data.local.PlaylistFavoriteDao
+import com.example.data.local.RecentlyPlayedPlaylistDao
 import com.example.data.local.entity.PlaylistEntity
 import com.example.data.local.entity.PlaylistFavoriteEntity
 import com.example.data.local.entity.PlaylistMusicEntity
+import com.example.data.local.entity.RecentlyPlayedPlaylistEntity
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.Flow
 
 class PlaylistRepositoryImpl @Inject constructor(
     private val playlistDao: PlaylistDao,
-    private val playlistFavoriteDao: PlaylistFavoriteDao
+    private val playlistFavoriteDao: PlaylistFavoriteDao,
+    private val recentlyPlayedPlaylistDao: RecentlyPlayedPlaylistDao,
 
 ) : PlaylistRepository {
     override fun getAllPlaylists(): Flow<List<PlaylistEntity>> {
@@ -29,6 +32,10 @@ class PlaylistRepositoryImpl @Inject constructor(
 
             )
         )
+    }
+
+    override suspend fun isPlaylistNameExists(name: String): Boolean {
+        return playlistDao.isPlaylistNameExists(name)
     }
 
     override suspend fun deletePlaylist(playlist: PlaylistEntity) {
@@ -88,5 +95,20 @@ class PlaylistRepositoryImpl @Inject constructor(
     override suspend fun removeFavoritePlaylist(playlistId: Int) {
         playlistFavoriteDao.removeFavorite(playlistId)
     }
+    override suspend fun addRecentlyPlayedPlaylist(
+        playlist: PlaylistEntity
+    ) {
+        recentlyPlayedPlaylistDao.addRecentlyPlayedPlaylist(
+            RecentlyPlayedPlaylistEntity(
+                playlistId = playlist.id,
+                name = playlist.name,
+                imageUri = playlist.imageUri,
+                playedAt = System.currentTimeMillis()
+            )
+        )
+    }
 
+    override fun getRecentlyPlayedPlaylists(): Flow<List<RecentlyPlayedPlaylistEntity>> {
+        return recentlyPlayedPlaylistDao.getRecentlyPlayedPlaylists()
+    }
 }

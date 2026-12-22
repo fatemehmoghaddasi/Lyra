@@ -16,12 +16,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -43,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -60,15 +64,16 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.lyra.R
 import com.example.lyra.ui.screens.player.PlayerViewModel
+
 @Composable
 fun LibraryScreen(
     onMusicClick: (String) -> Unit,
     viewModel: LibraryViewModel = hiltViewModel(),
-    playerViewModel: PlayerViewModel = hiltViewModel()
+    playerViewModel: PlayerViewModel = hiltViewModel(),
+    listState: LazyListState = rememberLazyListState()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val listState = rememberLazyListState()
 
     var selectedMusicIds by remember {
         mutableStateOf(setOf<String>())
@@ -112,14 +117,71 @@ fun LibraryScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF271033),
-                        Color(0xFF100B16),
-                        Color.Black
+                    colorStops = arrayOf(
+                        0.0f to Color(0xFF09070D),
+                        0.35f to Color(0xFF130D1B),
+                        0.70f to Color(0xFF0C0912),
+                        1.0f to Color(0xFF07060A)
                     )
                 )
             )
     ) {
+
+        // Background ambient bubbles
+
+        Box(
+            modifier = Modifier
+                .offset(x = (-110).dp, y = 100.dp)
+                .size(270.dp)
+                .blur(80.dp)
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0x665B347D),
+                            Color(0x33502A70),
+                            Color.Transparent
+                        )
+                    ),
+                    shape = CircleShape
+                )
+        )
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .offset(x = 120.dp, y = (-40).dp)
+                .size(280.dp)
+                .blur(85.dp)
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0x554B326A),
+                            Color(0x22442A60),
+                            Color.Transparent
+                        )
+                    ),
+                    shape = CircleShape
+                )
+        )
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .offset(x = (-100).dp, y = 100.dp)
+                .size(260.dp)
+                .blur(80.dp)
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0x55452B65),
+                            Color(0x22452B65),
+                            Color.Transparent
+                        )
+                    ),
+                    shape = CircleShape
+                )
+        )
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -127,12 +189,13 @@ fun LibraryScreen(
             state = listState,
             contentPadding = PaddingValues(
                 top = 30.dp,
-                bottom = 190.dp
+                bottom = 210.dp
             ),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
 
             // Header
+
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -146,12 +209,13 @@ fun LibraryScreen(
                         },
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Normal,
-                        color = Color.White,
+                        color = Color(0xFFF0EDF3),
                         style = MaterialTheme.typography.headlineMedium,
                         modifier = Modifier.weight(1f)
                     )
 
                     if (isSelectionMode) {
+
                         TextButton(
                             onClick = {
                                 selectedMusicIds =
@@ -170,7 +234,7 @@ fun LibraryScreen(
                                 } else {
                                     "Select All"
                                 },
-                                color = Color(0xFFB36ACB),
+                                color = Color(0xFFA88ABF),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Normal
                             )
@@ -184,7 +248,7 @@ fun LibraryScreen(
                             Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = "Remove selected songs from Lyra",
-                                tint = Color.White,
+                                tint = Color(0xFFF0EDF3),
                                 modifier = Modifier.size(23.dp)
                             )
                         }
@@ -195,6 +259,7 @@ fun LibraryScreen(
             }
 
             when {
+
                 !hasPermission -> {
                     item {
                         Box(
@@ -207,7 +272,7 @@ fun LibraryScreen(
                                 text = "Permission required to access your music",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Normal,
-                                color = Color.White
+                                color = Color(0xFFE8E4EC)
                             )
                         }
                     }
@@ -221,7 +286,9 @@ fun LibraryScreen(
                                 .height(400.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            CircularProgressIndicator()
+                            CircularProgressIndicator(
+                                color = Color(0xFFB99ACD)
+                            )
                         }
                     }
                 }
@@ -230,7 +297,7 @@ fun LibraryScreen(
                     item {
                         Text(
                             text = uiState.errorMessage!!,
-                            color = Color.White,
+                            color = Color(0xFFC8C3CE),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Normal
                         )
@@ -249,7 +316,7 @@ fun LibraryScreen(
                                 text = "No music found on your device",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Normal,
-                                color = Color.White
+                                color = Color(0xFFE8E4EC)
                             )
                         }
                     }
@@ -319,6 +386,7 @@ fun LibraryScreen(
                         ) {
 
                             // Selection circle - LEFT
+
                             if (isSelectionMode) {
                                 Icon(
                                     imageVector = if (isSelected) {
@@ -334,7 +402,7 @@ fun LibraryScreen(
                                     tint = if (isSelected) {
                                         Color(0xFFD49AE8)
                                     } else {
-                                        Color.Gray
+                                        Color(0xFFAAA0B2)
                                     },
                                     modifier = Modifier.size(22.dp)
                                 )
@@ -367,7 +435,7 @@ fun LibraryScreen(
                                     text = music.title,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Normal,
-                                    color = Color.White,
+                                    color = Color(0xFFF0EDF3),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -376,7 +444,7 @@ fun LibraryScreen(
                                     text = music.artist,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Normal,
-                                    color = Color.White,
+                                    color = Color(0xFFAAA0B2),
                                     style = MaterialTheme.typography.bodySmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -386,7 +454,7 @@ fun LibraryScreen(
                             Icon(
                                 imageVector = Icons.Default.MusicNote,
                                 contentDescription = "Play music",
-                                tint = Color.White,
+                                tint = Color(0xFFC8C3CE),
                                 modifier = Modifier.size(21.dp)
                             )
                         }
@@ -396,23 +464,16 @@ fun LibraryScreen(
         }
 
         // Delete confirmation dialog
+
         if (showDeleteConfirmation) {
             AlertDialog(
                 onDismissRequest = {
                     showDeleteConfirmation = false
                 },
-                title = {
-                    Text(
-                        text = "Remove selected songs?",
-                        color = Color.White,
-                        fontWeight = FontWeight.Normal,
-                        fontSize = 18.sp
-                    )
-                },
                 text = {
                     Text(
                         text = "Are you sure you want to remove ${selectedMusicIds.size} selected songs from your Lyra library?",
-                        color = Color.LightGray,
+                        color = Color(0xFFC8C3CE),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Normal
                     )
@@ -427,7 +488,7 @@ fun LibraryScreen(
                     ) {
                         Text(
                             text = "Remove",
-                            color = Color(0xFFB36ACB),
+                            color = Color(0xFFB99ACD),
                             fontWeight = FontWeight.Normal
                         )
                     }
@@ -440,15 +501,18 @@ fun LibraryScreen(
                     ) {
                         Text(
                             text = "Cancel",
-                            color = Color.LightGray,
+                            color = Color(0xFFC8C3CE),
                             fontWeight = FontWeight.Normal
                         )
                     }
                 },
-                containerColor = Color(0xFF211729),
+                containerColor = Color(0xFF17121D),
                 shape = RoundedCornerShape(20.dp)
             )
         }
     }
 }
+
+
+
 

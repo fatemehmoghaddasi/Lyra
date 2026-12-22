@@ -2,6 +2,7 @@ package com.example.lyra.ui.screens.player
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.local.entity.RecentlyPlayedPlaylistEntity
 import com.example.data.model.Music
 import com.example.lyra.domain.RecentlyPlayedRepository
 import com.example.lyra.domain.model.LyricLine
@@ -16,9 +17,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,7 +42,13 @@ class PlayerViewModel @Inject constructor(
     val uiState: StateFlow<PlayerUiState> = _uiState.asStateFlow()
 
     val playlists = playlistRepository.getAllPlaylists()
-
+    val recentlyPlayedPlaylists: StateFlow<List<RecentlyPlayedPlaylistEntity>> =
+        playlistRepository.getRecentlyPlayedPlaylists()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = emptyList()
+            )
     private val _addMusicResult = MutableSharedFlow<Boolean>()
     val addMusicResult = _addMusicResult.asSharedFlow()
     private var lastSavedMusicId: String? = null

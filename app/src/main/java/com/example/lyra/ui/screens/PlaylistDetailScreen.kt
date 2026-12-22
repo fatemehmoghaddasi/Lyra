@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,8 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RemoveCircleOutline
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,6 +49,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -63,19 +67,21 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.data.model.Music
+import com.example.lyra.PlaylistCover
 import com.example.lyra.R
 import com.example.lyra.ui.screens.playlist.PlaylistViewModel
 import com.example.lyra.ui.theme.KalamFontFamily
 import com.example.lyra.ui.theme.LyraPurple
-import com.example.lyra.ui.theme.SheetBackground
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,7 +97,6 @@ fun PlaylistDetailScreen(
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
-
         uri?.let {
             try {
                 context.contentResolver.takePersistableUriPermission(
@@ -122,6 +127,13 @@ fun PlaylistDetailScreen(
         initialValue = emptyList()
     )
 
+    val playlistFavoriteFlow = remember(playlistId) {
+        viewModel.isPlaylistFavorite(playlistId)
+    }
+
+    val isPlaylistFavorite by playlistFavoriteFlow
+        .collectAsStateWithLifecycle(initialValue = false)
+
     var showPlaylistOptionsSheet by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
@@ -148,43 +160,52 @@ fun PlaylistDetailScreen(
         skipPartiallyExpanded = true
     )
 
+    val primaryText = Color(0xFFF0EDF3)
+    val secondaryText = Color(0xFFC8C3CE)
+
+    val sheetColor = Color(0xFF202020).copy(alpha = 1f)
+    val sheetHandleColor = Color.White.copy(alpha = 0.12f)
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(Color(0xFF191919))
     ) {
+
         if (playlist != null) {
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 190.dp)
+                contentPadding = PaddingValues(bottom = 210.dp)
             ) {
 
                 // Playlist header
                 item {
+
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(370.dp)
                     ) {
 
-                        AsyncImage(
-                            model = playlist.imageUri
-                                ?: R.drawable.playlist_default,
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
+                        PlaylistCover(
+                            imageUri = playlist.imageUri,
+                            musics = musics,
+                            modifier = Modifier.fillMaxSize()
                         )
 
                         Box(
                             modifier = Modifier
-                                .fillMaxSize()
+                                .fillMaxWidth()
+                                .height(230.dp)
+                                .align(Alignment.BottomCenter)
                                 .background(
                                     Brush.verticalGradient(
                                         colors = listOf(
-                                            Color(0x55303030),
-                                            Color(0xAA111111),
-                                            Color.Black
+                                            Color.Transparent,
+                                            Color(0xFF191919).copy(alpha = 0.25f),
+                                            Color(0xFF191919).copy(alpha = 0.60f),
+                                            Color(0xFF191919)
                                         )
                                     )
                                 )
@@ -208,12 +229,19 @@ fun PlaylistDetailScreen(
                                 modifier = Modifier
                                     .size(44.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0x5530203B))
+                                    .background(
+                                        Color.White.copy(alpha = 0.05f)
+                                    )
+                                    .border(
+                                        1.dp,
+                                        Color.White.copy(alpha = 0.10f),
+                                        CircleShape
+                                    )
                             ) {
                                 Icon(
                                     Icons.Default.ChevronLeft,
                                     contentDescription = "Back",
-                                    tint = Color.White,
+                                    tint = primaryText,
                                     modifier = Modifier.size(26.dp)
                                 )
                             }
@@ -221,12 +249,23 @@ fun PlaylistDetailScreen(
                             IconButton(
                                 onClick = {
                                     showPlaylistOptionsSheet = true
-                                }
+                                },
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        Color.White.copy(alpha = 0.05f)
+                                    )
+                                    .border(
+                                        1.dp,
+                                        Color.White.copy(alpha = 0.10f),
+                                        CircleShape
+                                    )
                             ) {
                                 Icon(
                                     Icons.Default.MoreVert,
                                     contentDescription = "Playlist options",
-                                    tint = Color.White,
+                                    tint = primaryText,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -235,7 +274,7 @@ fun PlaylistDetailScreen(
                         // Playlist title
                         Text(
                             text = playlist.name,
-                            color = Color.White,
+                            color = primaryText,
                             fontFamily = KalamFontFamily,
                             fontSize = 26.sp,
                             fontWeight = FontWeight.Normal,
@@ -263,38 +302,100 @@ fun PlaylistDetailScreen(
 
                         Text(
                             text = "Songs",
-                            color = Color.White,
+                            color = primaryText,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Normal,
                             modifier = Modifier.weight(1f)
                         )
 
+                        // Favorite playlist button
                         IconButton(
                             onClick = {
-                                viewModel.shufflePlaylist(musics)
-                            }
+                                viewModel.toggleFavoritePlaylist(
+                                    playlistId,
+                                    isPlaylistFavorite
+                                )
+                            },
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    Color.White.copy(alpha = 0.06f)
+                                )
+                                .border(
+                                    1.dp,
+                                    Color.White.copy(alpha = 0.12f),
+                                    CircleShape
+                                )
+                        ) {
+                            Icon(
+                                imageVector = if (isPlaylistFavorite) {
+                                    Icons.Default.Star
+                                } else {
+                                    Icons.Default.StarBorder
+                                },
+                                contentDescription = "Favorite playlist",
+                                tint = if (isPlaylistFavorite) {
+                                    Color(0xFFE9DDF2)
+                                } else {
+                                    secondaryText
+                                },
+                                modifier = Modifier.size(23.dp)
+                            )
+                        }
+
+                        Spacer(Modifier.width(12.dp))
+
+                        // Shuffle button
+                        IconButton(
+                            onClick = {
+                                viewModel.shufflePlaylist(
+                                    playlist = playlist,
+                                    musics = musics
+                                )
+                            },
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFF292929))
+                                .border(
+                                    1.dp,
+                                    color = Color.White.copy(alpha = 0.12f),
+                                    CircleShape
+                                )
                         ) {
                             Icon(
                                 Icons.Default.Shuffle,
                                 contentDescription = "Shuffle",
-                                tint = LyraPurple,
-                                modifier = Modifier.size(24.dp)
+                                tint = primaryText,
+                                modifier = Modifier.size(22.dp)
                             )
                         }
 
+                        Spacer(Modifier.width(12.dp))
+
+                        // Play button
                         IconButton(
                             onClick = {
-                                viewModel.playPlaylist(musics)
+                                viewModel.playPlaylist(
+                                    playlist = playlist,
+                                    musics = musics
+                                )
                             },
                             modifier = Modifier
                                 .size(46.dp)
                                 .clip(CircleShape)
-                                .background(LyraPurple)
+                                .background(Color(0xFFB99ACD))
+                                .border(
+                                    1.dp,
+                                    color = Color(0xFFB99ACD),
+                                    CircleShape
+                                )
                         ) {
                             Icon(
                                 Icons.Default.PlayArrow,
                                 contentDescription = "Play",
-                                tint = Color.White,
+                                tint = primaryText,
                                 modifier = Modifier.size(28.dp)
                             )
                         }
@@ -322,10 +423,21 @@ fun PlaylistDetailScreen(
                                 vertical = 5.dp
                             )
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFF211829))
+                            .background(
+                                Color(0xFF292929).copy(alpha = 0.25f)
+                            )
+                            .border(
+                                1.dp,
+                                Color.White.copy(alpha = 0.17f),
+                                RoundedCornerShape(12.dp)
+                            )
                             .clickable {
                                 val index = musics.indexOf(music)
-                                viewModel.playPlaylist(musics, index)
+                                viewModel.playPlaylist(
+                                    playlist = playlist,
+                                    musics = musics,
+                                    startIndex = index
+                                )
                             }
                             .padding(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -352,7 +464,7 @@ fun PlaylistDetailScreen(
                         ) {
                             Text(
                                 text = music.title,
-                                color = Color.White,
+                                color = primaryText,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Normal,
                                 maxLines = 1,
@@ -363,7 +475,7 @@ fun PlaylistDetailScreen(
 
                             Text(
                                 text = music.artist,
-                                color = Color.LightGray,
+                                color = secondaryText,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Normal,
                                 maxLines = 1,
@@ -371,7 +483,6 @@ fun PlaylistDetailScreen(
                             )
                         }
 
-                        // Song favorite button
                         IconButton(
                             onClick = {
                                 viewModel.toggleFavoriteMusic(
@@ -388,15 +499,14 @@ fun PlaylistDetailScreen(
                                 },
                                 contentDescription = "Favorite song",
                                 tint = if (isSongFavorite) {
-                                    LyraPurple
+                                    Color(0xFFB99ACD)
                                 } else {
-                                    Color.LightGray
+                                    secondaryText
                                 },
                                 modifier = Modifier.size(22.dp)
                             )
                         }
 
-                        // Remove song button
                         IconButton(
                             onClick = {
                                 viewModel.removeMusicFromPlaylist(
@@ -408,12 +518,11 @@ fun PlaylistDetailScreen(
                             Icon(
                                 imageVector = Icons.Default.RemoveCircleOutline,
                                 contentDescription = "Remove from playlist",
-                                tint = Color.LightGray,
+                                tint = secondaryText,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
 
-                        // Song three-dot menu
                         IconButton(
                             onClick = {
                                 selectedMusic = music
@@ -423,7 +532,7 @@ fun PlaylistDetailScreen(
                             Icon(
                                 Icons.Default.MoreVert,
                                 contentDescription = "Song options",
-                                tint = Color.LightGray,
+                                tint = secondaryText,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -438,11 +547,12 @@ fun PlaylistDetailScreen(
                         showPlaylistOptionsSheet = false
                     },
                     sheetState = playlistOptionsSheetState,
-                    containerColor = SheetBackground,
-                    contentColor = Color.White,
+                    containerColor = sheetColor,
+                    contentColor = primaryText,
+                    tonalElevation = 0.dp,
                     dragHandle = {
                         BottomSheetDefaults.DragHandle(
-                            color = Color.Gray
+                            color = sheetHandleColor
                         )
                     }
                 ) {
@@ -541,15 +651,21 @@ fun PlaylistDetailScreen(
                         showAddSongsSheet = false
                     },
                     sheetState = addSongsSheetState,
-                    containerColor = SheetBackground,
-                    contentColor = Color.White
+                    containerColor = sheetColor,
+                    contentColor = primaryText,
+                    tonalElevation = 0.dp,
+                    dragHandle = {
+                        BottomSheetDefaults.DragHandle(
+                            color = sheetHandleColor
+                        )
+                    }
                 ) {
 
                     Text(
                         text = "Add songs",
                         fontSize = 19.sp,
                         fontWeight = FontWeight.Normal,
-                        color = Color.White,
+                        color = primaryText,
                         modifier = Modifier.padding(
                             start = 20.dp,
                             bottom = 16.dp
@@ -603,7 +719,7 @@ fun PlaylistDetailScreen(
                                 ) {
                                     Text(
                                         text = music.title,
-                                        color = Color.White,
+                                        color = primaryText,
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Normal,
                                         maxLines = 1,
@@ -612,7 +728,7 @@ fun PlaylistDetailScreen(
 
                                     Text(
                                         text = music.artist,
-                                        color = Color.LightGray,
+                                        color = secondaryText,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Normal,
                                         maxLines = 1,
@@ -621,7 +737,6 @@ fun PlaylistDetailScreen(
                                 }
 
                                 TextButton(
-                                    // enabled = !alreadyAdded,
                                     onClick = {
                                         viewModel.addMusicToPlaylist(
                                             playlistId,
@@ -638,7 +753,7 @@ fun PlaylistDetailScreen(
                                         color = if (alreadyAdded) {
                                             Color.Gray
                                         } else {
-                                            LyraPurple
+                                            primaryText
                                         },
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Normal
@@ -668,8 +783,14 @@ fun PlaylistDetailScreen(
                         selectedMusic = null
                     },
                     sheetState = songOptionsSheetState,
-                    containerColor = SheetBackground,
-                    contentColor = Color.White
+                    containerColor = sheetColor,
+                    contentColor = primaryText,
+                    tonalElevation = 0.dp,
+                    dragHandle = {
+                        BottomSheetDefaults.DragHandle(
+                            color = sheetHandleColor
+                        )
+                    }
                 ) {
 
                     Row(
@@ -694,10 +815,12 @@ fun PlaylistDetailScreen(
 
                         Spacer(Modifier.width(12.dp))
 
-                        Column {
+                        Column(
+                            modifier = Modifier.weight(1f)
+                        ) {
                             Text(
                                 text = currentSelectedMusic.title,
-                                color = Color.White,
+                                color = primaryText,
                                 fontWeight = FontWeight.Normal,
                                 fontSize = 14.sp,
                                 maxLines = 1,
@@ -706,7 +829,7 @@ fun PlaylistDetailScreen(
 
                             Text(
                                 text = currentSelectedMusic.artist,
-                                color = Color.LightGray,
+                                color = secondaryText,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Normal,
                                 maxLines = 1,
@@ -716,7 +839,7 @@ fun PlaylistDetailScreen(
                     }
 
                     HorizontalDivider(
-                        color = Color.White.copy(alpha = 0.15f),
+                        color = Color.White.copy(alpha = 0.12f),
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
 
@@ -727,7 +850,7 @@ fun PlaylistDetailScreen(
                             Icons.Default.FavoriteBorder
                         },
                         title = if (isSelectedFavorite) "Liked" else "Like",
-                        tint = LyraPurple,
+                        tint = Color(0xFFB99ACD),
                         onClick = {
                             viewModel.toggleFavoriteMusic(
                                 currentSelectedMusic,
@@ -819,12 +942,12 @@ fun PlaylistDetailScreen(
                                 )
                             },
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
+                                focusedTextColor = primaryText,
+                                unfocusedTextColor = primaryText,
                                 focusedBorderColor = LyraPurple,
                                 unfocusedBorderColor = Color.Gray,
                                 focusedLabelColor = LyraPurple,
-                                unfocusedLabelColor = Color.LightGray,
+                                unfocusedLabelColor = secondaryText,
                                 cursorColor = LyraPurple
                             )
                         )
@@ -856,71 +979,91 @@ fun PlaylistDetailScreen(
                         ) {
                             Text(
                                 "Cancel",
+                                color = secondaryText,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Normal
                             )
                         }
                     },
-                    containerColor = Color(0xFF30203B),
-                    titleContentColor = Color.White,
-                    textContentColor = Color.White
+                    containerColor = Color(0xFF292929).copy(alpha = 0.82f),
+                    tonalElevation = 0.dp,
+                    titleContentColor = primaryText,
+                    textContentColor = primaryText
                 )
             }
 
             // Delete playlist dialog
+
             if (showDeleteDialog) {
-                AlertDialog(
+
+                Dialog(
                     onDismissRequest = {
                         showDeleteDialog = false
-                    },
-                    title = {
-                        Text(
-                            "Delete playlist?",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Normal
-                        )
-                    },
-                    text = {
-                        Text(
-                            "Are you sure you want to delete \"${playlist.name}\"?",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Normal
-                        )
-                    },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                viewModel.deletePlaylist(playlist)
-                                showDeleteDialog = false
-                                onBackClick()
-                            }
+                    }
+                ) {
+                    Surface(
+                        modifier = Modifier.width(320.dp),
+                        shape = RoundedCornerShape(20.dp),
+                        color = Color(0xFF292929)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(
+                                start = 20.dp,
+                                end = 20.dp,
+                                top = 24.dp,
+                                bottom = 16.dp
+                            )
                         ) {
                             Text(
-                                "Delete",
-                                color = Color(0xFFFF7777),
+                                text = "Are you sure you want to delete \"${playlist.name}\"?",
+                                color = secondaryText,
                                 fontSize = 13.sp,
-                                fontWeight = FontWeight.Normal
+                                fontWeight = FontWeight.Normal,
+                                textAlign = TextAlign.Center,
+                                lineHeight = 19.sp,
+                                modifier = Modifier.fillMaxWidth()
                             )
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(
-                            onClick = {
-                                showDeleteDialog = false
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                TextButton(
+                                    onClick = {
+                                        showDeleteDialog = false
+                                    }
+                                ) {
+                                    Text(
+                                        text = "Cancel",
+                                        color = secondaryText,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Normal
+                                    )
+                                }
+
+                                TextButton(
+                                    onClick = {
+                                        viewModel.deletePlaylist(playlist)
+                                        showDeleteDialog = false
+                                        onBackClick()
+                                    }
+                                ) {
+                                    Text(
+                                        text = "Delete",
+                                        color = Color(0xFFFF7777),
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Normal
+                                    )
+                                }
                             }
-                        ) {
-                            Text(
-                                "Cancel",
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Normal
-                            )
                         }
-                    },
-                    containerColor = Color(0xFF30203B),
-                    titleContentColor = Color.White,
-                    textContentColor = Color.LightGray
-                )
+                    }
+                }
             }
+
         }
     }
 }
@@ -929,7 +1072,7 @@ fun PlaylistDetailScreen(
 private fun SheetOption(
     icon: ImageVector,
     title: String,
-    tint: Color = Color.White,
+    tint: Color = Color(0xFFF0EDF3),
     onClick: () -> Unit
 ) {
     Row(
@@ -953,10 +1096,9 @@ private fun SheetOption(
 
         Text(
             text = title,
-            color = Color.White,
+            color = Color(0xFFF0EDF3),
             fontSize = 14.sp,
             fontWeight = FontWeight.Normal
         )
     }
 }
-

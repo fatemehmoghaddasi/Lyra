@@ -41,4 +41,7 @@ interface PlaylistDao {
         playlistId: Int,
         newName: String
     )
+
+    @Query("SELECT EXISTS(SELECT 1 FROM playlists WHERE LOWER(TRIM(name)) = LOWER(TRIM(:name)))")
+    suspend fun isPlaylistNameExists(name: String): Boolean
 }

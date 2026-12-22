@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -30,6 +31,8 @@ fun LyraNavHost(
     playerViewModel: PlayerViewModel,
     modifier: Modifier = Modifier
 ) {
+    val libraryListState = rememberLazyListState()
+
     NavHost(
         navController = navController,
         startDestination = SplashRoute
@@ -76,6 +79,9 @@ fun LyraNavHost(
                 },
                 onSeeAllRecentlyPlayedClick = {
                     navController.navigate(RecentlyPlayedRoute)
+                },
+                onPlaylistClick = { playlistId ->
+                    navController.navigate(PlaylistDetailRoute(playlistId))
                 }
             )
         }
@@ -123,13 +129,23 @@ fun LyraNavHost(
                     navController.navigate(
                         PlayerRoute(musicId = musicId)
                     )
-                }
+                },
+                listState = libraryListState
+
             )
         }
         composable<ArtistRoute> {
             ArtistScreen(
                 onArtistClick = { artistId ->
                     navController.navigate(ArtistDetailRoute(artistId))
+                },
+                onBackClick = {
+                    navController.navigate(HomeRoute) {
+                        popUpTo<HomeRoute> {
+                            inclusive = false
+                        }
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -137,7 +153,14 @@ fun LyraNavHost(
             RecentlyPlayedScreen(
                 onMusicClick = { musicId ->
                     navController.navigate(PlayerRoute(musicId))
-                }
+                },
+                onPlaylistClick = { playlistId ->
+                    navController.navigate(
+                        PlaylistDetailRoute(playlistId)
+                    )
+                },
+
+                onBackClick = { navController.popBackStack() }
             )
         }
         composable<PlaylistRoute> {

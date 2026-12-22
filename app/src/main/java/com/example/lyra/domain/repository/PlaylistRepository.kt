@@ -2,6 +2,7 @@ package com.example.lyra.domain.repository
 
 import com.example.data.local.entity.PlaylistEntity
 import com.example.data.local.entity.PlaylistMusicEntity
+import com.example.data.local.entity.RecentlyPlayedPlaylistEntity
 import kotlinx.coroutines.flow.Flow
 
 interface PlaylistRepository {
@@ -11,6 +12,8 @@ interface PlaylistRepository {
         name: String,
         imageUri: String? = null
     )
+
+    suspend fun isPlaylistNameExists(name: String): Boolean
 
     suspend fun deletePlaylist(playlist: PlaylistEntity)
 
@@ -44,5 +47,9 @@ interface PlaylistRepository {
     suspend fun addFavoritePlaylist(playlistId: Int)
 
     suspend fun removeFavoritePlaylist(playlistId: Int)
+
+    suspend fun addRecentlyPlayedPlaylist(playlist: PlaylistEntity)
+
+    fun getRecentlyPlayedPlaylists(): Flow<List<RecentlyPlayedPlaylistEntity>>
 
 }

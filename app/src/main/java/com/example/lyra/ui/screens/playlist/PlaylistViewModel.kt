@@ -50,10 +50,22 @@ class PlaylistViewModel @Inject constructor(
         if (name.isBlank()) return
 
         viewModelScope.launch {
+            val trimmedName = name.trim()
+
+            val alreadyExists =
+                playlistRepository.isPlaylistNameExists(trimmedName)
+
+            if (alreadyExists) {
+                _createPlaylistResult.emit(false)
+                return@launch
+            }
+
             playlistRepository.createPlaylist(
-                name.trim(),
+                trimmedName,
                 imageUri = imageUri
             )
+
+            _createPlaylistResult.emit(true)
         }
     }
 
@@ -74,6 +86,12 @@ class PlaylistViewModel @Inject constructor(
             _addMusicResult.emit(isAdded)
         }
     }
+
+    private val _createPlaylistResult = MutableSharedFlow<Boolean>(
+        extraBufferCapacity = 1
+    )
+
+    val createPlaylistResult = _createPlaylistResult.asSharedFlow()
 
     fun removeMusicFromPlaylist(
         playlistId: Int,
@@ -139,16 +157,38 @@ class PlaylistViewModel @Inject constructor(
         }
     }
 
-    fun playPlaylist(musics: List<Music>, startIndex: Int = 0) {
+    fun playPlaylist(
+        playlist: PlaylistEntity,
+        musics: List<Music>,
+        startIndex: Int = 0
+    ) {
         if (musics.isNotEmpty()) {
-            playbackRepository.playPlaylist(musics, startIndex)
+            viewModelScope.launch {
+                playlistRepository.addRecentlyPlayedPlaylist(playlist)
+
+                playbackRepository.playPlaylist(
+                    musics,
+                    startIndex
+                )
+            }
         }
     }
 
-    fun shufflePlaylist(musics: List<Music>) {
+    fun shufflePlaylist(
+        playlist: PlaylistEntity,
+        musics: List<Music>
+    ) {
         if (musics.isNotEmpty()) {
-            val shuffledMusics = musics.shuffled()
-            playbackRepository.playPlaylist(shuffledMusics, 0)
+            viewModelScope.launch {
+                playlistRepository.addRecentlyPlayedPlaylist(playlist)
+
+                val shuffledMusics = musics.shuffled()
+
+                playbackRepository.playPlaylist(
+                    shuffledMusics,
+                    0
+                )
+            }
         }
     }
 

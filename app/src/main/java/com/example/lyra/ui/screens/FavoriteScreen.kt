@@ -3,6 +3,7 @@ package com.example.lyra.ui.screens
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -48,6 +50,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -65,7 +68,6 @@ import com.example.data.model.Music
 import com.example.lyra.R
 import com.example.lyra.ui.screens.player.PlayerViewModel
 import kotlinx.coroutines.launch
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,19 +110,76 @@ fun FavoriteScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF271033),
-                        Color(0xFF100B16),
-                        Color.Black
+                    colorStops = arrayOf(
+                        0.0f to Color(0xFF09070D),
+                        0.35f to Color(0xFF130D1B),
+                        0.70f to Color(0xFF0C0912),
+                        1.0f to Color(0xFF07060A)
                     )
                 )
             )
     ) {
+
+        // Background ambient bubbles
+
+        Box(
+            modifier = Modifier
+                .offset(x = (-110).dp, y = 100.dp)
+                .size(270.dp)
+                .blur(80.dp)
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0x665B347D),
+                            Color(0x33502A70),
+                            Color.Transparent
+                        )
+                    ),
+                    shape = CircleShape
+                )
+        )
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .offset(x = 120.dp, y = (-40).dp)
+                .size(280.dp)
+                .blur(85.dp)
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0x554B326A),
+                            Color(0x22442A60),
+                            Color.Transparent
+                        )
+                    ),
+                    shape = CircleShape
+                )
+        )
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .offset(x = (-100).dp, y = 100.dp)
+                .size(260.dp)
+                .blur(80.dp)
+                .background(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0x55452B65),
+                            Color(0x22452B65),
+                            Color.Transparent
+                        )
+                    ),
+                    shape = CircleShape
+                )
+        )
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 20.dp),
-            contentPadding = PaddingValues(bottom = 190.dp),
+            contentPadding = PaddingValues(bottom = 210.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
@@ -136,12 +195,17 @@ fun FavoriteScreen(
                         modifier = Modifier
                             .size(44.dp)
                             .clip(CircleShape)
-                            .background(Color(0x5530203B))
+                            .background(Color.White.copy(alpha = 0.05f))
+                            .border(
+                                1.dp,
+                                Color.White.copy(alpha = 0.10f),
+                                CircleShape
+                            )
                     ) {
                         Icon(
                             imageVector = Icons.Default.ChevronLeft,
                             contentDescription = "Back",
-                            tint = Color.White,
+                            tint = Color(0xFFF0EDF3),
                             modifier = Modifier.size(25.dp)
                         )
                     }
@@ -150,7 +214,7 @@ fun FavoriteScreen(
 
                     Text(
                         text = "Your Favorites",
-                        color = Color.White,
+                        color = Color(0xFFF0EDF3),
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Normal
                     )
@@ -160,7 +224,7 @@ fun FavoriteScreen(
 
                 Text(
                     text = "${favoriteMusics.size} liked songs",
-                    color = Color.LightGray,
+                    color = Color(0xFFAAA0B2),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Normal
                 )
@@ -182,7 +246,7 @@ fun FavoriteScreen(
                             Icon(
                                 imageVector = Icons.Default.MusicNote,
                                 contentDescription = null,
-                                tint = Color(0xFFB36ACB),
+                                tint = Color(0xFFB99ACD),
                                 modifier = Modifier.size(52.dp)
                             )
 
@@ -190,7 +254,7 @@ fun FavoriteScreen(
 
                             Text(
                                 text = "No favorites yet",
-                                color = Color.White,
+                                color = Color(0xFFF0EDF3),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Normal
                             )
@@ -199,7 +263,7 @@ fun FavoriteScreen(
 
                             Text(
                                 text = "Songs you like will appear here.",
-                                color = Color.Gray,
+                                color = Color(0xFFAAA0B2),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Normal
                             )
@@ -243,17 +307,34 @@ fun FavoriteScreen(
                     showPlaylistContent = false
                 },
                 sheetState = sheetState,
-                containerColor = Color(0xFF302238),
-                contentColor = Color.White,
+                containerColor = Color(0xFF292929).copy(alpha = 0.90f),
+                contentColor = Color(0xFFF0EDF3),
+                tonalElevation = 0.dp,
+
                 dragHandle = {
                     BottomSheetDefaults.DragHandle(
-                        color = Color.LightGray
+                        color = Color.White.copy(alpha = 0.05f)
                     )
                 }
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(
+                            color = Color(0xFF292929).copy(alpha = 0.98f),
+                            shape = RoundedCornerShape(
+                                topStart = 28.dp,
+                                topEnd = 28.dp
+                            )
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = Color.White.copy(alpha = 0.12f),
+                            shape = RoundedCornerShape(
+                                topStart = 28.dp,
+                                topEnd = 28.dp
+                            )
+                        )
                         .padding(bottom = 24.dp)
                 ) {
                     Row(
@@ -286,7 +367,7 @@ fun FavoriteScreen(
                         ) {
                             Text(
                                 text = selectedMusic?.title.orEmpty(),
-                                color = Color.White,
+                                color = Color(0xFFF0EDF3),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Normal,
                                 maxLines = 2,
@@ -297,7 +378,7 @@ fun FavoriteScreen(
 
                             Text(
                                 text = selectedMusic?.artist.orEmpty(),
-                                color = Color.LightGray,
+                                color = Color(0xFFAAA0B2),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Normal,
                                 maxLines = 1,
@@ -312,7 +393,7 @@ fun FavoriteScreen(
 
                         Text(
                             text = "Choose a Playlist",
-                            color = Color.White,
+                            color = Color(0xFFF0EDF3),
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Normal,
                             modifier = Modifier.padding(
@@ -324,7 +405,7 @@ fun FavoriteScreen(
                         if (playlists.isEmpty()) {
                             Text(
                                 text = "No playlists yet",
-                                color = Color.LightGray,
+                                color = Color(0xFFAAA0B2),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Normal,
                                 modifier = Modifier.padding(
@@ -362,7 +443,7 @@ fun FavoriteScreen(
                                     Icon(
                                         imageVector = Icons.Default.QueueMusic,
                                         contentDescription = null,
-                                        tint = Color.White,
+                                        tint = Color(0xFFD4C5DF),
                                         modifier = Modifier.size(22.dp)
                                     )
 
@@ -370,7 +451,7 @@ fun FavoriteScreen(
 
                                     Text(
                                         text = playlist.name,
-                                        color = Color.White,
+                                        color = Color(0xFFF0EDF3),
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.Normal
                                     )
@@ -380,7 +461,6 @@ fun FavoriteScreen(
 
                     } else {
 
-                        // Add to Playlist
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -396,7 +476,7 @@ fun FavoriteScreen(
                             Icon(
                                 imageVector = Icons.Default.PlaylistAdd,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = Color(0xFFD4C5DF),
                                 modifier = Modifier.size(24.dp)
                             )
 
@@ -404,13 +484,12 @@ fun FavoriteScreen(
 
                             Text(
                                 text = "Add to Playlist",
-                                color = Color.White,
+                                color = Color(0xFFF0EDF3),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Normal
                             )
                         }
 
-                        // Share
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -447,7 +526,7 @@ fun FavoriteScreen(
                             Icon(
                                 imageVector = Icons.Default.Share,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = Color(0xFFD4C5DF),
                                 modifier = Modifier.size(24.dp)
                             )
 
@@ -455,13 +534,12 @@ fun FavoriteScreen(
 
                             Text(
                                 text = "Share",
-                                color = Color.White,
+                                color = Color(0xFFF0EDF3),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Normal
                             )
                         }
 
-                        // Go to Artist
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -485,7 +563,7 @@ fun FavoriteScreen(
                             Icon(
                                 imageVector = Icons.Default.Mic,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = Color(0xFFD4C5DF),
                                 modifier = Modifier.size(24.dp)
                             )
 
@@ -493,7 +571,7 @@ fun FavoriteScreen(
 
                             Text(
                                 text = "Go to Artist",
-                                color = Color.White,
+                                color = Color(0xFFF0EDF3),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Normal
                             )
@@ -526,7 +604,12 @@ private fun FavoriteMusicItem(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(Color(0xFF211829))
+            .background(Color.Transparent)
+            .border(
+                width = 1.dp,
+                color = Color.White.copy(alpha = 0.06f),
+                shape = RoundedCornerShape(18.dp)
+            )
             .clickable(onClick = onClick)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -552,7 +635,7 @@ private fun FavoriteMusicItem(
         ) {
             Text(
                 text = music.title,
-                color = Color.White,
+                color = Color(0xFFF0EDF3),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Normal,
                 maxLines = 1,
@@ -563,7 +646,7 @@ private fun FavoriteMusicItem(
 
             Text(
                 text = music.artist,
-                color = Color.LightGray,
+                color = Color(0xFFAAA0B2),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Normal,
                 maxLines = 1,
@@ -575,7 +658,7 @@ private fun FavoriteMusicItem(
             Icon(
                 imageVector = Icons.Default.PlayArrow,
                 contentDescription = "Play",
-                tint = Color.White,
+                tint = Color(0xFFE8E0ED),
                 modifier = Modifier.size(24.dp)
             )
         }
@@ -584,7 +667,7 @@ private fun FavoriteMusicItem(
             Icon(
                 imageVector = Icons.Default.Favorite,
                 contentDescription = "Remove from favorites",
-                tint = Color(0xFFB36ACB),
+                tint = Color(0xFFB99ACD),
                 modifier = Modifier.size(22.dp)
             )
         }
@@ -593,7 +676,7 @@ private fun FavoriteMusicItem(
             Icon(
                 imageVector = Icons.Default.MoreVert,
                 contentDescription = "More options",
-                tint = Color.LightGray,
+                tint = Color(0xFFAAA0B2),
                 modifier = Modifier.size(23.dp)
             )
         }

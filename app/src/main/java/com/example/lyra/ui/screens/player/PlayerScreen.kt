@@ -4,6 +4,7 @@ package com.example.lyra.ui.screens.player
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -45,7 +46,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -103,6 +103,8 @@ fun PlayerScreen(
     val playlists by viewModel.playlists.collectAsStateWithLifecycle(initialValue = emptyList())
 
     val playback = uiState.playbackState
+
+    val playerPurple = Color(0xFFB99ACD)
 
     LaunchedEffect(musicId, uiState.isConnected) {
         if (
@@ -244,7 +246,7 @@ fun PlayerScreen(
                     when {
                         uiState.isLoadingLyrics -> {
                             CircularProgressIndicator(
-                                color = Color(0xFFB36ACB)
+                                color = playerPurple
                             )
                         }
 
@@ -272,7 +274,7 @@ fun PlayerScreen(
                                     Text(
                                         text = line.text,
                                         color = if (isCurrentLine) {
-                                            Color(0xFFB36ACB)
+                                            playerPurple
                                         } else {
                                             Color.White.copy(alpha = 0.55f)
                                         },
@@ -323,14 +325,15 @@ fun PlayerScreen(
             }
         }
 
+        // Back Button
         IconButton(
             onClick = onBackClick,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(16.dp, top = 40.dp)
+                .padding(start = 16.dp, top = 40.dp)
                 .size(44.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF30203B))
+                .background(Color(0x5530203B))
         ) {
             Icon(
                 imageVector = Icons.Default.ChevronLeft,
@@ -338,6 +341,7 @@ fun PlayerScreen(
                 tint = Color.White,
                 modifier = Modifier.size(26.dp)
             )
+
         }
 
         NowPlayingSection(
@@ -389,17 +393,27 @@ fun PlayerScreen(
                 showPlaylistContent = false
             },
             sheetState = moreOptionsSheetState,
-            containerColor = Color(0xFF1A0B24),
-            contentColor = Color.White,
+            containerColor = Color(0xFF292929).copy(alpha = 0.90f),
+            contentColor = Color(0xFFF0EDF3),
+            tonalElevation = 0.dp,
             dragHandle = {
                 BottomSheetDefaults.DragHandle(
-                    color = Color(0xFF80638F)
+                    color = Color.White.copy(alpha = 0.18f)
                 )
             }
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(
+                        Color(0xFF292929).copy(alpha = 0.98f)
+                    )
+                    .border(
+                        1.dp,
+                        Color.White.copy(alpha = 0.08f),
+                        RoundedCornerShape(20.dp)
+                    )
                     .padding(horizontal = 24.dp)
             ) {
                 if (!showPlaylistContent) {
@@ -447,9 +461,6 @@ fun PlayerScreen(
                         }
                     }
 
-                    HorizontalDivider(
-                        color = Color(0xFF55365F)
-                    )
 
                     Row(
                         modifier = Modifier
@@ -476,10 +487,6 @@ fun PlayerScreen(
                             fontWeight = FontWeight.Normal
                         )
                     }
-
-                    HorizontalDivider(
-                        color = Color(0xFF55365F)
-                    )
 
                     Row(
                         modifier = Modifier
@@ -597,6 +604,8 @@ private fun NowPlayingSection(
 ) {
     val song = playback.currentMusic
 
+    val playerPurple = Color(0xFFB99ACD)
+
     val duration = playback.duration.coerceAtLeast(0L)
 
     var isSeeking by remember(song?.id) {
@@ -624,19 +633,26 @@ private fun NowPlayingSection(
         if (showControls) {
             Text(
                 text = song?.title ?: "Select a song",
+                modifier = Modifier.fillMaxWidth(),
                 color = Color.White,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Normal,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center
             )
 
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
                 text = song?.artist ?: "",
+                modifier = Modifier.fillMaxWidth(),
                 color = Color(0xFFB9A7C5),
                 fontSize = 13.sp,
-                fontWeight = FontWeight.Normal
+                fontWeight = FontWeight.Normal,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -711,7 +727,7 @@ private fun NowPlayingSection(
                 val y = (size.height - barHeight) / 2
 
                 val barColor = if (x <= progress) {
-                    Color(0xFFB36ACB)
+                    playerPurple
                 } else {
                     Color(0xFF55365F)
                 }
@@ -781,7 +797,7 @@ private fun NowPlayingSection(
                             imageVector = Icons.Default.RepeatOne,
                             contentDescription = "Repeat One",
                             tint = if (playback.isRepeatOne) {
-                                Color(0xFFB36ACB)
+                                playerPurple
                             } else {
                                 Color.White
                             },
@@ -809,7 +825,7 @@ private fun NowPlayingSection(
                         modifier = Modifier.size(56.dp),
                         shape = CircleShape,
                         colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = Color(0xFFB36ACB),
+                            containerColor = playerPurple,
                             contentColor = Color.White,
                             disabledContainerColor = Color(0xFF55365F)
                         )
@@ -851,7 +867,7 @@ private fun NowPlayingSection(
                             },
                             contentDescription = "Favorite",
                             tint = if (isFavorite) {
-                                Color(0xFFB36ACB)
+                                playerPurple
                             } else {
                                 Color.White
                             },
@@ -881,7 +897,7 @@ private fun NowPlayingSection(
                                 imageVector = Icons.Default.ChatBubbleOutline,
                                 contentDescription = "Lyrics",
                                 tint = if (showLyrics) {
-                                    Color(0xFFB36ACB)
+                                    playerPurple
                                 } else {
                                     Color.White
                                 },
@@ -892,7 +908,7 @@ private fun NowPlayingSection(
                                 imageVector = Icons.Default.FormatQuote,
                                 contentDescription = null,
                                 tint = if (showLyrics) {
-                                    Color(0xFFB36ACB)
+                                    playerPurple
                                 } else {
                                     Color.White
                                 },
@@ -1018,3 +1034,4 @@ private fun formatDuration(milliseconds: Long): String {
         seconds
     )
 }
+
