@@ -12,9 +12,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.lyra.navigation.AuthChoiceRoute
+import com.example.lyra.navigation.LoginRoute
 import com.example.lyra.navigation.LyraNavHost
 import com.example.lyra.navigation.PlayerRoute
 import com.example.lyra.navigation.SplashRoute
+import com.example.lyra.navigation.WelcomeRoute
 import com.example.lyra.ui.components.BottomNavBar
 import com.example.lyra.ui.screens.MiniPlayer
 import com.example.lyra.ui.screens.player.PlayerViewModel
@@ -31,6 +34,9 @@ fun AppNavigation() {
     val showBottomBar =
         currentDestination != null &&
                 !currentDestination.hasRoute<SplashRoute>() &&
+                !currentDestination.hasRoute<WelcomeRoute>() &&
+                !currentDestination.hasRoute<LoginRoute>() &&
+                !currentDestination.hasRoute<AuthChoiceRoute>() &&
                 !currentDestination.hasRoute<PlayerRoute>()
     Scaffold(
         containerColor = Color.Black,

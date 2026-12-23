@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -15,18 +16,14 @@ import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.data.model.Music
-
-
 @Composable
 fun PlaylistCover(
     imageUri: String?,
     musics: List<Music>,
     modifier: Modifier = Modifier
 ) {
-
     // Manual cover always has priority
     if (!imageUri.isNullOrBlank()) {
-
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
                 .data(imageUri)
@@ -36,51 +33,68 @@ fun PlaylistCover(
             modifier = modifier,
             contentScale = ContentScale.Crop
         )
-
         return
     }
 
-    // Empty playlist: show an empty background
-    if (musics.isEmpty()) {
+    // Only use songs with valid artwork
+    val artworkMusics = remember(musics) { musics.filter { it.imageUrl.isNotBlank() } }
+
+    if (artworkMusics.isEmpty()) {
         Box(
-            modifier = modifier
-                .background(Color(0xFF302D34))
+            modifier = modifier.background(Color(0xFF302D34))
         )
-
         return
     }
 
-    // One song: use its cover across the whole area
-    if (musics.size == 1) {
-
+    // One image: fill the entire cover
+    if (artworkMusics.size == 1) {
         PlaylistCoverCell(
-            music = musics[0],
+            music = artworkMusics[0],
             modifier = modifier
         )
-
         return
     }
 
-    // Two, three or four songs: 2x2 grid
-    Column(
-        modifier = modifier
-    ) {
-
+    // Two images: left and right halves
+    if (artworkMusics.size == 2) {
         Row(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
+            modifier = modifier
         ) {
-
             PlaylistCoverCell(
-                music = musics.getOrNull(0),
+                music = artworkMusics[0],
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
             )
 
             PlaylistCoverCell(
-                music = musics.getOrNull(1),
+                music = artworkMusics[1],
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+        }
+        return
+    }
+
+    // Three or more images: 2x2 grid
+    Column(
+        modifier = modifier
+    ) {
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            PlaylistCoverCell(
+                music = artworkMusics[0],
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+
+            PlaylistCoverCell(
+                music = artworkMusics[1],
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -92,16 +106,17 @@ fun PlaylistCover(
                 .weight(1f)
                 .fillMaxWidth()
         ) {
-
             PlaylistCoverCell(
-                music = musics.getOrNull(2),
+                music = artworkMusics[2],
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
             )
 
             PlaylistCoverCell(
-                music = musics.getOrNull(3),
+                music = artworkMusics[
+                    if (artworkMusics.size >= 4) 3 else 0
+                ],
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
@@ -111,7 +126,7 @@ fun PlaylistCover(
 }
 
 
-// Individual image inside the 2x2 grid
+// Individual image inside the playlist cover
 @Composable
 fun PlaylistCoverCell(
     music: Music?,
@@ -121,9 +136,7 @@ fun PlaylistCoverCell(
         modifier = modifier
             .background(Color(0xFF211829))
     ) {
-
         if (music != null && music.imageUrl.isNotBlank()) {
-
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current)
                     .data(music.imageUrl)
@@ -136,3 +149,5 @@ fun PlaylistCoverCell(
         }
     }
 }
+
+

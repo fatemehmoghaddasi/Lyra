@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "16472151145",
+    "project_id": "lyra-8f3ad",
+    "storage_bucket": "lyra-8f3ad.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:16472151145:android:22eb410a4e7a836b3cfef8",
+        "android_client_info": {
+          "package_name": "com.example.lyra"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDt4bAbrmmc7Av_E3LnuRV-TOj9yViTqhs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

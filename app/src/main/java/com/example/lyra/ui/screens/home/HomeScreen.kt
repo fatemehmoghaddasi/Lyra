@@ -315,7 +315,7 @@ fun HomeScreen(
                                 .clickable {
                                     onPlaylistClick(playlist.playlistId)
                                 },
-                            horizontalAlignment = Alignment.Start
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             PlaylistCover(
                                 imageUri = playlist.imageUri,

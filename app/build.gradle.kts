@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.hilt.ksp)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -73,5 +74,6 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
-
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
 }

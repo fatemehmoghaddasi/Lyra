@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -589,6 +590,21 @@ fun PlaylistDetailScreen(
                             )
                         }
                     )
+                    // Delete custom playlist cover
+                    if (!playlist.imageUri.isNullOrBlank()) {
+                        SheetOption(
+                            icon = Icons.Default.DeleteOutline,
+                            title = "Delete Cover",
+                            tint = Color(0xFFFF7777),
+                            onClick = {
+                                viewModel.updatePlaylistCover(
+                                    playlistId = playlistId,
+                                    imageUri = null
+                                )
+                                showPlaylistOptionsSheet = false
+                            }
+                        )
+                    }
 
                     SheetOption(
                         icon = Icons.Default.Delete,

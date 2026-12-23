@@ -73,6 +73,7 @@ fun LibraryScreen(
     listState: LazyListState = rememberLazyListState()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val playerUiState by playerViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     var selectedMusicIds by remember {
@@ -211,7 +212,9 @@ fun LibraryScreen(
                         fontWeight = FontWeight.Normal,
                         color = Color(0xFFF0EDF3),
                         style = MaterialTheme.typography.headlineMedium,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .offset(y = 10.dp)
                     )
 
                     if (isSelectionMode) {
@@ -329,7 +332,8 @@ fun LibraryScreen(
                     ) { music ->
 
                         val isSelected = music.id in selectedMusicIds
-
+                        val isCurrentMusic =
+                            playerUiState.playbackState.currentMusic?.id == music.id
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -400,7 +404,7 @@ fun LibraryScreen(
                                         "Not selected"
                                     },
                                     tint = if (isSelected) {
-                                        Color(0xFFD49AE8)
+                                        Color(0xFFB99ACD)
                                     } else {
                                         Color(0xFFAAA0B2)
                                     },
@@ -435,7 +439,11 @@ fun LibraryScreen(
                                     text = music.title,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Normal,
-                                    color = Color(0xFFF0EDF3),
+                                    color = if (isCurrentMusic) {
+                                        Color(0xFFB99ACD)
+                                    } else {
+                                        Color(0xFFF0EDF3)
+                                    },
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -454,7 +462,11 @@ fun LibraryScreen(
                             Icon(
                                 imageVector = Icons.Default.MusicNote,
                                 contentDescription = "Play music",
-                                tint = Color(0xFFC8C3CE),
+                                tint = if (isCurrentMusic) {
+                                    Color(0xFFB99ACD)
+                                } else {
+                                    Color(0xFFC8C3CE)
+                                },
                                 modifier = Modifier.size(21.dp)
                             )
                         }
@@ -506,7 +518,7 @@ fun LibraryScreen(
                         )
                     }
                 },
-                containerColor = Color(0xFF17121D),
+                containerColor = Color(0xFF292929),
                 shape = RoundedCornerShape(20.dp)
             )
         }

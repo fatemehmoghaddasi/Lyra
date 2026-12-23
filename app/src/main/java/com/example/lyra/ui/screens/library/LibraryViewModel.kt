@@ -23,14 +23,9 @@ class LibraryViewModel @Inject constructor(
     val uiState: StateFlow<LibraryUiState> = _uiState.asStateFlow()
 
     fun loadLocalMusics() {
-        viewModelScope.launch {
-            _uiState.update {
-                it.copy(
-                    isLoading = true,
-                    errorMessage = null
-                )
-            }
+        if (_uiState.value.isLoading) return
 
+        viewModelScope.launch {
             try {
                 val musics = withContext(Dispatchers.IO) {
                     localMusicRepository.getLocalMusics()
@@ -39,10 +34,10 @@ class LibraryViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         musics = musics,
-                        isLoading = false
+                        isLoading = false,
+                        errorMessage = null
                     )
                 }
-
             } catch (exception: Exception) {
                 _uiState.update {
                     it.copy(
@@ -54,7 +49,6 @@ class LibraryViewModel @Inject constructor(
             }
         }
     }
-
     fun hideMusics(musicIds: List<String>) {
         viewModelScope.launch {
             try {

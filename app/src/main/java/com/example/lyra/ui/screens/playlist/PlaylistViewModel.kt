@@ -41,6 +41,13 @@ class PlaylistViewModel @Inject constructor(
                 initialValue = emptyList()
             )
 
+    val favoritePlaylistIds: StateFlow<List<Int>> =
+        playlistRepository.getFavoritePlaylistIds()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = emptyList()
+            )
     private val _addMusicResult =
         MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
 

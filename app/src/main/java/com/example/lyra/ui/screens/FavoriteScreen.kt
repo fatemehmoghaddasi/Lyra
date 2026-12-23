@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreVert
@@ -64,10 +65,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.example.data.local.entity.PlaylistEntity
 import com.example.data.model.Music
+import com.example.lyra.PlaylistCover
 import com.example.lyra.R
 import com.example.lyra.ui.screens.player.PlayerViewModel
+import com.example.lyra.ui.screens.playlist.PlaylistViewModel
 import kotlinx.coroutines.launch
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,7 +80,9 @@ fun FavoriteScreen(
     onMusicClick: (Music) -> Unit,
     onBackClick: () -> Unit,
     onViewArtist: (String) -> Unit,
-    viewModel: PlayerViewModel = hiltViewModel()
+    onPlaylistClick: (Int) -> Unit,
+    viewModel: PlayerViewModel = hiltViewModel(),
+    playlistViewModel: PlaylistViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val favoriteMusics = uiState.favoriteMusics
@@ -83,6 +90,14 @@ fun FavoriteScreen(
     val playlists by viewModel.playlists.collectAsStateWithLifecycle(
         initialValue = emptyList()
     )
+
+    val allPlaylists by playlistViewModel.playlists.collectAsStateWithLifecycle()
+    val favoritePlaylistIds by playlistViewModel.favoritePlaylistIds
+        .collectAsStateWithLifecycle()
+
+    val favoritePlaylists = allPlaylists.filter {
+        it.id in favoritePlaylistIds
+    }
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -183,6 +198,8 @@ fun FavoriteScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
+            // Header
+
             item {
                 Spacer(modifier = Modifier.height(56.dp))
 
@@ -232,7 +249,53 @@ fun FavoriteScreen(
                 Spacer(modifier = Modifier.height(12.dp))
             }
 
+            // Liked Playlists
+
+            if (favoritePlaylists.isNotEmpty()) {
+
+                item {
+                    Text(
+                        text = "Liked Playlists",
+                        color = Color(0xFFF0EDF3),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Normal,
+                        modifier = Modifier.padding(
+                            top = 8.dp,
+                            bottom = 4.dp
+                        )
+                    )
+                }
+
+                items(
+                    items = favoritePlaylists,
+                    key = { "favorite_playlist_${it.id}" }
+                ) { playlist ->
+
+                    FavoritePlaylistItem(
+                        playlist = playlist,
+                        playlistViewModel = playlistViewModel,
+                        onClick = {
+                            onPlaylistClick(playlist.id)
+                        }
+                    )
+                }
+            }
+            item {
+                Text(
+                    text = "Liked Songs",
+                    color = Color(0xFFF0EDF3),
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Normal,
+                    modifier = Modifier.padding(
+                        top = 12.dp,
+                        bottom = 4.dp
+                    )
+                )
+            }
+            // Favorite Songs
+
             if (favoriteMusics.isEmpty()) {
+
                 item {
                     Box(
                         modifier = Modifier
@@ -270,11 +333,14 @@ fun FavoriteScreen(
                         }
                     }
                 }
+
             } else {
+
                 items(
                     items = favoriteMusics,
                     key = { it.id }
                 ) { music ->
+
                     FavoriteMusicItem(
                         music = music,
                         context = context,
@@ -300,7 +366,10 @@ fun FavoriteScreen(
                 .padding(bottom = 150.dp)
         )
 
+        // Bottom Sheet
+
         if (selectedMusic != null) {
+
             ModalBottomSheet(
                 onDismissRequest = {
                     selectedMusic = null
@@ -317,6 +386,7 @@ fun FavoriteScreen(
                     )
                 }
             ) {
+
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -337,6 +407,7 @@ fun FavoriteScreen(
                         )
                         .padding(bottom = 24.dp)
                 ) {
+
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -346,6 +417,7 @@ fun FavoriteScreen(
                             ),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+
                         AsyncImage(
                             model = ImageRequest.Builder(context)
                                 .data(selectedMusic?.imageUrl)
@@ -365,7 +437,8 @@ fun FavoriteScreen(
                                 .weight(1f)
                                 .padding(start = 12.dp)
                         ) {
-                            Text(
+
+                        Text(
                                 text = selectedMusic?.title.orEmpty(),
                                 color = Color(0xFFF0EDF3),
                                 fontSize = 15.sp,
@@ -403,6 +476,7 @@ fun FavoriteScreen(
                         )
 
                         if (playlists.isEmpty()) {
+
                             Text(
                                 text = "No playlists yet",
                                 color = Color(0xFFAAA0B2),
@@ -413,8 +487,11 @@ fun FavoriteScreen(
                                     vertical = 20.dp
                                 )
                             )
+
                         } else {
+
                             playlists.forEach { playlist ->
+
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -422,6 +499,7 @@ fun FavoriteScreen(
                                             val music = selectedMusic
 
                                             if (music != null) {
+
                                                 viewModel.addMusicToPlaylist(
                                                     playlistId = playlist.id,
                                                     musicId = music.id
@@ -440,7 +518,8 @@ fun FavoriteScreen(
                                         ),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(
+
+                                Icon(
                                         imageVector = Icons.Default.QueueMusic,
                                         contentDescription = null,
                                         tint = Color(0xFFD4C5DF),
@@ -461,6 +540,8 @@ fun FavoriteScreen(
 
                     } else {
 
+                        // Add to Playlist
+
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -473,7 +554,8 @@ fun FavoriteScreen(
                                 ),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
+
+                        Icon(
                                 imageVector = Icons.Default.PlaylistAdd,
                                 contentDescription = null,
                                 tint = Color(0xFFD4C5DF),
@@ -490,17 +572,22 @@ fun FavoriteScreen(
                             )
                         }
 
+                        // Share
+
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
+
                                     val music = selectedMusic
 
                                     if (music != null) {
+
                                         val shareIntent = Intent(
                                             Intent.ACTION_SEND
                                         ).apply {
                                             type = "text/plain"
+
                                             putExtra(
                                                 Intent.EXTRA_TEXT,
                                                 "${music.title} - ${music.artist}\n${music.audioUrl}"
@@ -523,7 +610,8 @@ fun FavoriteScreen(
                                 ),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
+
+                        Icon(
                                 imageVector = Icons.Default.Share,
                                 contentDescription = null,
                                 tint = Color(0xFFD4C5DF),
@@ -540,10 +628,13 @@ fun FavoriteScreen(
                             )
                         }
 
+                        // Go to Artist
+
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable {
+
                                     val artistId = selectedMusic
                                         ?.artist
                                         ?.let { getArtistId(it) }
@@ -560,7 +651,8 @@ fun FavoriteScreen(
                                 ),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
+
+                        Icon(
                                 imageVector = Icons.Default.Mic,
                                 contentDescription = null,
                                 tint = Color(0xFFD4C5DF),
@@ -583,7 +675,10 @@ fun FavoriteScreen(
     }
 }
 
+// Artist ID
+
 private fun getArtistId(artistName: String): String {
+
     val id = artistName
         .trim()
         .lowercase()
@@ -591,6 +686,8 @@ private fun getArtistId(artistName: String): String {
 
     return if (id == "eminem") "eminem1" else id
 }
+
+// Favorite Music Item
 
 @Composable
 private fun FavoriteMusicItem(
@@ -600,6 +697,7 @@ private fun FavoriteMusicItem(
     onFavoriteClick: () -> Unit,
     onMoreClick: () -> Unit
 ) {
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -614,6 +712,7 @@ private fun FavoriteMusicItem(
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+
         AsyncImage(
             model = ImageRequest.Builder(context)
                 .data(music.imageUrl)
@@ -633,7 +732,8 @@ private fun FavoriteMusicItem(
                 .weight(1f)
                 .padding(horizontal = 12.dp)
         ) {
-            Text(
+
+        Text(
                 text = music.title,
                 color = Color(0xFFF0EDF3),
                 fontSize = 15.sp,
@@ -682,3 +782,63 @@ private fun FavoriteMusicItem(
         }
     }
 }
+
+// Favorite Playlist Item
+
+@Composable
+private fun FavoritePlaylistItem(
+    playlist: PlaylistEntity,
+    playlistViewModel: PlaylistViewModel,
+    onClick: () -> Unit
+) {
+
+    val musics by remember(playlist.id) {
+        playlistViewModel.getPlaylistMusic(playlist.id)
+    }.collectAsStateWithLifecycle(
+        initialValue = emptyList()
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White.copy(alpha = 0.025f))
+            .border(
+                width = 1.dp,
+                color = Color.White.copy(alpha = 0.07f),
+                shape = RoundedCornerShape(18.dp)
+            )
+            .clickable(onClick = onClick)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+
+        PlaylistCover(
+            imageUri = playlist.imageUri,
+            musics = musics,
+            modifier = Modifier
+                .size(64.dp)
+                .clip(RoundedCornerShape(12.dp))
+        )
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Text(
+            text = playlist.name,
+            color = Color(0xFFF0EDF3),
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Normal,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+
+        Icon(
+            imageVector = Icons.Default.ChevronRight,
+            contentDescription = null,
+            tint = Color(0xFFAAA0B2),
+            modifier = Modifier.size(22.dp)
+        )
+    }
+}
+
