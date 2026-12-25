@@ -416,10 +416,15 @@ fun EditProfileScreen(
                             isSaving = true
 
                             try {
+                                // Upload new image to Cloudinary if selected
                                 val uploadedPhotoUrl = selectedImageUri?.let { uri ->
                                     profileRepository.uploadProfileImage(uri)
                                 }
 
+                                // Keep old photo if no new image was selected
+                                val finalPhotoUrl = uploadedPhotoUrl ?: savedPhotoUrl
+
+                                // Save profile information in Firestore
                                 profileRepository.saveProfile(
                                     ProfileModel(
                                         fullName = fullName.trim(),
@@ -427,11 +432,12 @@ fun EditProfileScreen(
                                         email = currentUser?.email.orEmpty(),
                                         gender = gender,
                                         birthDate = birthDate,
-                                        photoUrl = uploadedPhotoUrl
-                                            ?: viewModel.profileRepository.getProfile()?.photoUrl
-                                            ?: currentUser?.photoUrl?.toString().orEmpty()
+                                        photoUrl = finalPhotoUrl
                                     )
                                 )
+
+                                savedPhotoUrl = finalPhotoUrl
+                                selectedImageUri = null
 
                                 Toast.makeText(
                                     context,

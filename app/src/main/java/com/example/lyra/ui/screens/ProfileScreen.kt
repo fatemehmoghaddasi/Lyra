@@ -25,8 +25,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,26 +45,53 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.lyra.PlaylistCover
+import com.example.lyra.ui.screens.editprofile.EditProfileViewModel
 import com.example.lyra.ui.screens.playlist.PlaylistViewModel
 import com.google.firebase.auth.FirebaseAuth
-
 
 @Composable
 fun ProfileScreen(
     onBackClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onPlaylistClick: (Int) -> Unit,
-    viewModel: PlaylistViewModel = hiltViewModel()
+    viewModel: PlaylistViewModel = hiltViewModel(),
+    profileViewModel: EditProfileViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     val currentUser = FirebaseAuth.getInstance().currentUser
 
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
 
-    val userName = currentUser?.displayName
-        ?.takeIf { it.isNotBlank() } ?: "User"
+    val profileRepository = profileViewModel.profileRepository
 
-    val profileImage = currentUser?.photoUrl
+    var userName by remember {
+        mutableStateOf(
+            currentUser?.displayName
+                ?.takeIf { it.isNotBlank() } ?: "User"
+        )
+    }
+
+    var profileImage by remember {
+        mutableStateOf(
+            currentUser?.photoUrl?.toString().orEmpty()
+        )
+    }
+
+    LaunchedEffect(currentUser?.uid) {
+        try {
+            val profile = profileRepository.getProfile()
+
+            if (profile != null) {
+                userName = profile.fullName
+                    .takeIf { it.isNotBlank() } ?: userName
+
+                profileImage = profile.photoUrl
+                    .takeIf { it.isNotBlank() } ?: profileImage
+            }
+        } catch (e: Exception) {
+            // Keep Firebase Authentication fallback values.
+        }
+    }
 
     val randomColor = remember {
         listOf(
@@ -148,7 +178,7 @@ fun ProfileScreen(
                             ),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (profileImage != null) {
+                        if (profileImage.isNotBlank()) {
                             AsyncImage(
                                 model = profileImage,
                                 contentDescription = "Profile Picture",
@@ -264,4 +294,3 @@ fun ProfileScreen(
         }
     }
 }
-

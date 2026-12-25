@@ -7,6 +7,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.example.lyra.ui.screens.AboutLyraScreen
 import com.example.lyra.ui.screens.AccountScreen
 import com.example.lyra.ui.screens.ArtistScreen
 import com.example.lyra.ui.screens.FavoriteScreen
@@ -214,6 +215,13 @@ fun LyraNavHost(
                         }
                         launchSingleTop = true
                     }
+                }
+            )
+        }
+        composable<AboutLyraRoute> {
+            AboutLyraScreen(
+                onBackClick = {
+                    navController.popBackStack()
                 }
             )
         }
