@@ -28,6 +28,7 @@ import com.example.lyra.ui.screens.library.LibraryScreen
 import com.example.lyra.ui.screens.player.PlayerScreen
 import com.example.lyra.ui.screens.player.PlayerViewModel
 import com.example.lyra.ui.screens.playlist.PlaylistScreen
+import com.example.lyra.ui.screens.search.SearchScreen
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.serialization.Serializable
 
@@ -190,6 +191,22 @@ fun LyraNavHost(
                 onProfileClick = {
                     navController.navigate(SettingsRoute)
                 },
+                onSearchClick = {
+                    navController.navigate(SearchRoute)
+                },
+            )
+        }
+        composable<SearchRoute> {
+            SearchScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onMusicClick = { musicId ->
+                    navController.navigate(PlayerRoute(musicId = musicId))
+                },
+                onArtistClick = { artistId ->
+                    navController.navigate(ArtistDetailRoute(artistId))
+                }
             )
         }
         composable<SettingsRoute> {
@@ -312,8 +329,11 @@ fun LyraNavHost(
                         PlayerRoute(musicId = musicId)
                     )
                 },
-                listState = libraryListState
+                listState = libraryListState,
 
+                onSearchClick = {
+                    navController.navigate(SearchRoute)
+                },
             )
         }
         composable<ArtistRoute> {
@@ -390,6 +410,9 @@ data object ForgotPasswordRoute
 
 @Serializable
 data object HomeRoute
+
+@Serializable
+data object SearchRoute
 
 @Serializable
 data object FavoritesRoute

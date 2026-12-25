@@ -58,6 +58,11 @@ object LyraAccountColors {
 
         return ProfileBackgrounds[index]
     }
+    val SearchBackground = Color(0xFF09070D)
+    val SearchSurface = Color(0xFF292929)
+    val SearchPrimary = Color(0xFFF0EDF3)
+    val SearchSecondary = Color(0xFFAAA0B2)
+    val SearchAccent = Color(0xFFB36ACB)
 }
 
 val Purple80 = Color(0xFFD0BCFF)

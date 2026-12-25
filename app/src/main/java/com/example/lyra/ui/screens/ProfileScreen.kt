@@ -149,12 +149,14 @@ fun ProfileScreen(
 
                 Column(
                     modifier = Modifier
-                        .align(Alignment.BottomStart)
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
                         .padding(
                             start = 24.dp,
                             end = 24.dp,
                             bottom = 28.dp
                         ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
 
@@ -164,7 +166,7 @@ fun ProfileScreen(
                         modifier = Modifier
                             .size(112.dp)
                             .clip(CircleShape)
-                            .background((randomColor))
+                            .background(randomColor)
                             .border(
                                 2.dp,
                                 Color.White.copy(alpha = 0.35f),
@@ -181,8 +183,7 @@ fun ProfileScreen(
                             )
                         } else {
                             Text(
-                                text = userName.firstOrNull()
-                                    ?.uppercase() ?: "U",
+                                text = userName.firstOrNull()?.uppercase() ?: "U",
                                 color = Color.White,
                                 fontSize = 46.sp,
                                 fontWeight = FontWeight.Light
