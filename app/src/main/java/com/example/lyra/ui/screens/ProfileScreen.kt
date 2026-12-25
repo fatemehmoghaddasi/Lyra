@@ -47,6 +47,7 @@ import coil.compose.AsyncImage
 import com.example.lyra.PlaylistCover
 import com.example.lyra.ui.screens.editprofile.EditProfileViewModel
 import com.example.lyra.ui.screens.playlist.PlaylistViewModel
+import com.example.lyra.ui.theme.LyraAccountColors
 import com.google.firebase.auth.FirebaseAuth
 
 @Composable
@@ -93,15 +94,8 @@ fun ProfileScreen(
         }
     }
 
-    val randomColor = remember {
-        listOf(
-            Color(0xFF493451),
-            Color(0xFF59406D),
-            Color(0xFF704B78),
-            Color(0xFF493D65),
-            Color(0xFF633F57),
-            Color(0xFF394D63)
-        ).random()
+    val randomColor = remember(currentUser?.uid) {
+        LyraAccountColors.getProfileBackground(currentUser?.uid)
     }
 
     Box(
@@ -170,7 +164,7 @@ fun ProfileScreen(
                         modifier = Modifier
                             .size(112.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFB36ACB))
+                            .background((randomColor))
                             .border(
                                 2.dp,
                                 Color.White.copy(alpha = 0.35f),

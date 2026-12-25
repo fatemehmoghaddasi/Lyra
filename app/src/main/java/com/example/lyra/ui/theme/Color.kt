@@ -48,6 +48,16 @@ object LyraAccountColors {
         Color(0xFF514653),
         Color(0xFF484052)
     )
+    fun getProfileBackground(userId: String?): Color {
+        if (userId.isNullOrBlank()) {
+            return ProfileBackgrounds.first()
+        }
+
+        val index = (userId.hashCode() and Int.MAX_VALUE) %
+                ProfileBackgrounds.size
+
+        return ProfileBackgrounds[index]
+    }
 }
 
 val Purple80 = Color(0xFFD0BCFF)

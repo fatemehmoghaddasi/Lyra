@@ -101,10 +101,9 @@ fun EditProfileScreen(
     var isSaving by remember { mutableStateOf(false) }
     var isLoading by remember { mutableStateOf(true) }
 
-    val randomColor = remember {
-        LyraAccountColors.ProfileBackgrounds.random()
+    val profileColor = remember(currentUser?.uid) {
+        LyraAccountColors.getProfileBackground(currentUser?.uid)
     }
-
     // Load saved profile
     LaunchedEffect(Unit) {
         try {
@@ -137,7 +136,7 @@ fun EditProfileScreen(
     if (showDatePicker) {
         BirthdayWheelPickerScreen(
             initialDate = birthDate,
-            accentColor = randomColor,
+            accentColor = profileColor,
             onBackClick = {
                 showDatePicker = false
             },
@@ -155,8 +154,8 @@ fun EditProfileScreen(
             .background(
                 Brush.verticalGradient(
                     colorStops = arrayOf(
-                        0.0f to randomColor,
-                        0.20f to randomColor.copy(alpha = 0.65f),
+                        0.0f to profileColor,
+                        0.20f to profileColor.copy(alpha = 0.65f),
                         0.43f to Color.Black,
                         1f to Color.Black
                     )
@@ -222,7 +221,7 @@ fun EditProfileScreen(
                     modifier = Modifier
                         .size(116.dp)
                         .clip(CircleShape)
-                        .background(randomColor)
+                        .background(profileColor)
                         .border(
                             width = 1.5.dp,
                             color = Color.White.copy(alpha = 0.25f),
@@ -251,7 +250,7 @@ fun EditProfileScreen(
 
                 Text(
                     text = "Change Photo",
-                    color = randomColor,
+                    color = profileColor,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Normal,
                     modifier = Modifier.clickable {
@@ -285,7 +284,7 @@ fun EditProfileScreen(
                     value = fullName,
                     onValueChange = { fullName = it },
                     placeholder = "Your full name",
-                    accentColor = randomColor
+                    accentColor = profileColor
                 )
 
                 Spacer(modifier = Modifier.height(22.dp))
@@ -296,7 +295,7 @@ fun EditProfileScreen(
                     value = username,
                     onValueChange = { username = it },
                     placeholder = "@username",
-                    accentColor = randomColor
+                    accentColor = profileColor
                 )
 
                 Spacer(modifier = Modifier.height(22.dp))
@@ -329,7 +328,7 @@ fun EditProfileScreen(
                             .fillMaxWidth()
                             .menuAnchor(MenuAnchorType.PrimaryNotEditable),
                         shape = RoundedCornerShape(14.dp),
-                        colors = profileTextFieldColors(randomColor)
+                        colors = profileTextFieldColors(profileColor)
                     )
 
                     ExposedDropdownMenu(
@@ -389,13 +388,13 @@ fun EditProfileScreen(
                             Icon(
                                 imageVector = Icons.Default.CalendarMonth,
                                 contentDescription = "Select date",
-                                tint = randomColor,
+                                tint = profileColor,
                                 modifier = Modifier.size(21.dp)
                             )
                         },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
-                        colors = profileTextFieldColors(randomColor)
+                        colors = profileTextFieldColors(profileColor)
                     )
                 }
 
@@ -464,7 +463,7 @@ fun EditProfileScreen(
                         .height(54.dp),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = randomColor
+                        containerColor = profileColor
                     )
                 ) {
                     if (isSaving) {
