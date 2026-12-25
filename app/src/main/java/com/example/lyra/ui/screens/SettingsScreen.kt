@@ -32,9 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +42,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.example.lyra.domain.toProfileImageUrl
 import com.example.lyra.ui.screens.editprofile.EditProfileViewModel
 import com.google.firebase.auth.FirebaseAuth
 
@@ -60,36 +59,27 @@ fun SettingsScreen(
 
 ) {
     val currentUser = FirebaseAuth.getInstance().currentUser
-
     val profileRepository = viewModel.profileRepository
 
-    var userName by remember {
-        mutableStateOf(
-            currentUser?.displayName
-                ?.takeIf { it.isNotBlank() } ?: "User"
-        )
-    }
-
-    var profileImage by remember {
-        mutableStateOf(
-            currentUser?.photoUrl?.toString().orEmpty()
-        )
-    }
+    val profile by profileRepository.profile.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         try {
-            val profile = profileRepository.getProfile()
-
-            if (profile != null) {
-                userName = profile.fullName
-                    .takeIf { it.isNotBlank() } ?: "User"
-
-                profileImage = profile.photoUrl
-            }
+            profileRepository.getProfile()
         } catch (e: Exception) {
             // Keep Firebase Authentication fallback values.
         }
     }
+
+    val userName = profile?.fullName
+        ?.takeIf { it.isNotBlank() }
+        ?: currentUser?.displayName
+            ?.takeIf { it.isNotBlank() }
+        ?: "User"
+
+    val profileImage = profile?.photoUrl
+        ?.takeIf { it.isNotBlank() }
+        ?: currentUser?.photoUrl?.toString().orEmpty()
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -165,7 +155,6 @@ fun SettingsScreen(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             Box(
                 modifier = Modifier
                     .size(58.dp)
@@ -173,20 +162,19 @@ fun SettingsScreen(
                     .background(Color(0xFFB36ACB)),
                 contentAlignment = Alignment.Center
             ) {
+                Text(
+                    text = userName.firstOrNull()?.uppercase() ?: "U",
+                    color = Color.White,
+                    fontSize = 25.sp,
+                    fontWeight = FontWeight.Light
+                )
+
                 if (profileImage.isNotBlank()) {
                     AsyncImage(
-                        model = profileImage,
+                        model = profileImage.toProfileImageUrl(),
                         contentDescription = "Profile Picture",
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Text(
-                        text = userName.firstOrNull()
-                            ?.uppercase() ?: "U",
-                        color = Color.White,
-                        fontSize = 25.sp,
-                        fontWeight = FontWeight.Light
                     )
                 }
             }
@@ -257,7 +245,10 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .clickable { onLogoutClick() }
+                .clickable {
+                    profileRepository.clearProfile()
+                    onLogoutClick()
+                }
                 .padding(vertical = 17.dp, horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {

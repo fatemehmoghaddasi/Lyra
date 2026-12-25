@@ -159,6 +159,18 @@ class SearchViewModel @Inject constructor(
             }
         }
     }
+    fun clearLocalMusics() {
+        allLocalMusics = emptyList()
+        isLocalMusicLoaded = false
+
+        _uiState.update {
+            it.copy(
+                localMusics = emptyList(),
+                isLoading = false,
+                errorMessage = null
+            )
+        }
+    }
 
     fun clearSearch() {
         onQueryChange("")

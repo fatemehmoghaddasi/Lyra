@@ -64,8 +64,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.data.model.ProfileModel
+import com.example.lyra.domain.toProfileImageUrl
 import com.example.lyra.ui.theme.LyraAccountColors
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
@@ -92,8 +94,13 @@ fun EditProfileScreen(
     var gender by remember { mutableStateOf("") }
     var birthDate by remember { mutableStateOf("") }
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }
+    val profile by profileRepository.profile.collectAsStateWithLifecycle()
+
     var savedPhotoUrl by remember {
-        mutableStateOf(currentUser?.photoUrl?.toString().orEmpty())
+        mutableStateOf(
+            profile?.photoUrl
+                ?: currentUser?.photoUrl?.toString().orEmpty()
+        )
     }
     var expandedGender by remember { mutableStateOf(false) }
     var showDatePicker by remember { mutableStateOf(false) }
@@ -107,13 +114,14 @@ fun EditProfileScreen(
     // Load saved profile
     LaunchedEffect(Unit) {
         try {
-            val profile = profileRepository.getProfile()
-            if (profile != null) {
-                fullName = profile.fullName
-                username = profile.username
-                gender = profile.gender
-                birthDate = profile.birthDate
-                savedPhotoUrl = profile.photoUrl
+            val loadedProfile = profileRepository.getProfile()
+
+            if (loadedProfile != null) {
+                fullName = loadedProfile.fullName
+                username = loadedProfile.username
+                gender = loadedProfile.gender
+                birthDate = loadedProfile.birthDate
+                savedPhotoUrl = loadedProfile.photoUrl
             }
 
         } catch (e: Exception) {
@@ -229,19 +237,19 @@ fun EditProfileScreen(
                         ),
                     contentAlignment = Alignment.Center
                 ) {
+                    Text(
+                        text = fullName.firstOrNull()?.uppercase() ?: "U",
+                        color = Color.White,
+                        fontSize = 42.sp,
+                        fontWeight = FontWeight.Light
+                    )
+
                     if (selectedImageUri != null || savedPhotoUrl.isNotBlank()) {
                         AsyncImage(
-                            model = selectedImageUri ?: savedPhotoUrl,
+                            model = selectedImageUri ?: savedPhotoUrl.toProfileImageUrl(),
                             contentDescription = "Profile Image",
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        Text(
-                            text = fullName.firstOrNull()?.uppercase() ?: "U",
-                            color = Color.White,
-                            fontSize = 42.sp,
-                            fontWeight = FontWeight.Light
                         )
                     }
                 }

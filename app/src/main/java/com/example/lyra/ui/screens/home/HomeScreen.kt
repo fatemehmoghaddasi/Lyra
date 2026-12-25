@@ -30,6 +30,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -47,18 +48,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.lyra.PlaylistCover
 import com.example.lyra.R
+import com.example.lyra.domain.toProfileImageUrl
 import com.example.lyra.ui.screens.artist.ArtistViewModel
 import com.example.lyra.ui.screens.player.PlayerViewModel
 import com.example.lyra.ui.screens.playlist.PlaylistViewModel
 import com.google.firebase.auth.FirebaseAuth
 import java.time.LocalTime
-
-
 @SuppressLint("DiscouragedApi")
 @Composable
 fun HomeScreen(
@@ -70,7 +73,8 @@ fun HomeScreen(
     onProfileClick: () -> Unit = {},
     onSearchClick: () -> Unit = {},
     artistViewModel: ArtistViewModel = hiltViewModel(),
-    playerViewModel: PlayerViewModel = hiltViewModel()
+    playerViewModel: PlayerViewModel = hiltViewModel(),
+    profileViewModel: HomeProfileViewModel = hiltViewModel()
 ) {
     val uiState by artistViewModel.uiState.collectAsStateWithLifecycle()
     val playerUiState by playerViewModel.uiState.collectAsStateWithLifecycle()
@@ -81,13 +85,38 @@ fun HomeScreen(
     val context = LocalContext.current
     val resources = LocalResources.current
 
-    val currentUser = remember { FirebaseAuth.getInstance().currentUser }
+    val profile by profileViewModel.profile.collectAsStateWithLifecycle()
 
-    val userName = currentUser?.displayName
+    val currentUser = remember {
+        FirebaseAuth.getInstance().currentUser
+    }
+
+    val userName = profile?.fullName
         ?.takeIf { it.isNotBlank() }
+        ?: currentUser?.displayName
+            ?.takeIf { it.isNotBlank() }
         ?: "User"
 
-    val profileImageUrl = currentUser?.photoUrl
+    val profileImageUrl = profile?.photoUrl
+        ?.takeIf { it.isNotBlank() }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner, profileViewModel) {
+
+        val observer = LifecycleEventObserver { _, event ->
+
+            if (event == Lifecycle.Event.ON_RESUME) {
+                profileViewModel.loadProfile()
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     val greeting = when (LocalTime.now().hour) {
         in 5..11 -> "Good Morning,"
@@ -199,26 +228,27 @@ fun HomeScreen(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    if (profileImageUrl != null) {
+                    Text(
+                        text = userName.firstOrNull()?.uppercase() ?: "U",
+                        fontSize = 23.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = Color(0xFFF0EAF4)
+                    )
+
+                    if (!profileImageUrl.isNullOrBlank()) {
                         AsyncImage(
-                            model = profileImageUrl,
+                            model = profileImageUrl.toProfileImageUrl(),
                             contentDescription = "Profile",
                             modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        Text(
-                            text = userName.firstOrNull()?.uppercase() ?: "U",
-                            fontSize = 23.sp,
-                            fontWeight = FontWeight.Normal,
-                            color = Color(0xFFF0EAF4)
+                            contentScale = ContentScale.Crop,
+                            onError = {},
+                            onSuccess = {}
                         )
                     }
                 }
-
                 Spacer(modifier = Modifier.width(12.dp))
 
-                // Greeting and User Name
+                // Greeting and UserName
 
                 Column(
                     modifier = Modifier.weight(1f),

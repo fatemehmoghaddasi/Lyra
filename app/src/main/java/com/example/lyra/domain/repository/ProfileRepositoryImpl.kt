@@ -10,6 +10,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -31,6 +34,11 @@ class ProfileRepositoryImpl @Inject constructor(
         private const val MAX_IMAGE_SIZE = 5 * 1024 * 1024
     }
 
+    private var cachedUserId: String? = null
+    private val _profile = MutableStateFlow<ProfileModel?>(null)
+
+    override val profile: StateFlow<ProfileModel?> = _profile.asStateFlow()
+
     override suspend fun saveProfile(
         profile: ProfileModel
     ) {
@@ -49,17 +57,37 @@ class ProfileRepositoryImpl @Inject constructor(
                 }
             )
             ?.await()
-    }
 
+        cachedUserId = userId
+        _profile.value = profile
+    }
     override suspend fun getProfile(): ProfileModel? {
         val userId = firebaseAuth.currentUser?.uid
             ?: throw IllegalStateException("User is not logged in")
 
-        return firestore.collection("users")
+        if (cachedUserId != userId) {
+            cachedUserId = userId
+            _profile.value = null
+        }
+
+        _profile.value?.let {
+            return it
+        }
+
+        val profile = firestore.collection("users")
             .document(userId)
             .get()
             .await()
             .toObject(ProfileModel::class.java)
+
+        _profile.value = profile
+
+        return profile
+    }
+
+    override fun clearProfile() {
+        cachedUserId = null
+        _profile.value = null
     }
 
     override suspend fun uploadProfileImage(

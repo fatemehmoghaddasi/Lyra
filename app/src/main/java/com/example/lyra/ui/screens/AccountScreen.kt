@@ -25,6 +25,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,7 +38,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.example.lyra.domain.toProfileImageUrl
+import com.example.lyra.ui.screens.editprofile.EditProfileViewModel
 import com.example.lyra.ui.theme.LyraAccountColors
 import com.google.firebase.auth.FirebaseAuth
 
@@ -45,17 +51,34 @@ fun AccountScreen(
     onBackClick: () -> Unit,
     onEditProfileClick: () -> Unit,
     onAboutLyraClick: () -> Unit,
-    onLogoutClick: () -> Unit
+    onLogoutClick: () -> Unit,
+    viewModel: EditProfileViewModel = hiltViewModel()
 ) {
     val currentUser = FirebaseAuth.getInstance().currentUser
+    val profileRepository = viewModel.profileRepository
 
-    val userName = currentUser?.displayName
-        ?.takeIf { it.isNotBlank() } ?: "User"
+    val profile by profileRepository.profile.collectAsStateWithLifecycle()
 
-    val profileImage = currentUser?.photoUrl
+    LaunchedEffect(Unit) {
+        try {
+            profileRepository.getProfile()
+        } catch (e: Exception) {
+            // Keep Firebase Authentication fallback values.
+        }
+    }
 
-    val randomColor = remember {
-        LyraAccountColors.ProfileBackgrounds.random()
+    val userName = profile?.fullName
+        ?.takeIf { it.isNotBlank() }
+        ?: currentUser?.displayName
+            ?.takeIf { it.isNotBlank() }
+        ?: "User"
+
+    val profileImage = profile?.photoUrl
+        ?.takeIf { it.isNotBlank() }
+        ?: currentUser?.photoUrl?.toString()
+
+    val randomColor = remember(currentUser?.uid) {
+        LyraAccountColors.getProfileBackground(currentUser?.uid)
     }
 
     Box(
@@ -150,20 +173,19 @@ fun AccountScreen(
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (profileImage != null) {
+                            Text(
+                                text = userName.firstOrNull()?.uppercase() ?: "U",
+                                color = Color.White,
+                                fontSize = 42.sp,
+                                fontWeight = FontWeight.Light
+                            )
+
+                            if (!profileImage.isNullOrBlank()) {
                                 AsyncImage(
-                                    model = profileImage,
+                                    model = profileImage.toProfileImageUrl(),
                                     contentDescription = "Profile Image",
                                     modifier = Modifier.fillMaxSize(),
                                     contentScale = ContentScale.Crop
-                                )
-                            } else {
-                                Text(
-                                    text = userName.firstOrNull()
-                                        ?.uppercase() ?: "U",
-                                    color = Color.White,
-                                    fontSize = 42.sp,
-                                    fontWeight = FontWeight.Light
                                 )
                             }
                         }

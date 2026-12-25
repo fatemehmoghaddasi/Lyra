@@ -1,9 +1,6 @@
 package com.example.lyra.ui.screens.search
 
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -37,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,12 +48,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.lyra.ui.theme.LyraAccountColors
-
+import com.example.lyra.util.AudioPermission
 private val SearchBackground = LyraAccountColors.SearchBackground
 private val SearchSurface = LyraAccountColors.SearchSurface
 private val SearchPrimary = LyraAccountColors.SearchPrimary
@@ -70,22 +70,15 @@ fun SearchScreen(
     viewModel: SearchViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val musicPermission = remember {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            Manifest.permission.READ_MEDIA_AUDIO
-        } else {
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        }
-    }
+    val musicPermission: String = AudioPermission.getPermission()
 
-    var hasMusicPermission by remember {
+    var hasMusicPermission by remember(context) {
         mutableStateOf(
-            ContextCompat.checkSelfPermission(
-                context,
-                musicPermission
-            ) == PackageManager.PERMISSION_GRANTED
+            AudioPermission.isGranted(context)
         )
     }
 
@@ -93,15 +86,31 @@ fun SearchScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         hasMusicPermission = isGranted
-
-        if (isGranted) {
-            viewModel.loadLocalMusics()
-        }
     }
 
     LaunchedEffect(hasMusicPermission) {
         if (hasMusicPermission) {
             viewModel.loadLocalMusics()
+        }
+    }
+
+    DisposableEffect(lifecycleOwner, context) {
+
+        val observer = LifecycleEventObserver { _, event ->
+
+            if (event == Lifecycle.Event.ON_RESUME) {
+                hasMusicPermission = AudioPermission.isGranted(context)
+
+                if (!hasMusicPermission) {
+                    viewModel.clearLocalMusics()
+                }
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
