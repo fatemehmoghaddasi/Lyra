@@ -25,12 +25,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,11 +49,16 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.lyra.ui.screens.auth.AuthViewModel
 
 @Composable
 fun ForgotPasswordScreen(
     onBackClick: () -> Unit,
-    onResetPasswordClick: (String) -> Unit
+    viewModel: AuthViewModel = hiltViewModel(),
+
+
 ) {
     var email by rememberSaveable { mutableStateOf("") }
 
@@ -62,10 +69,22 @@ fun ForgotPasswordScreen(
     val fieldBorder = Color(0xFF493A54)
 
     val focusManager = LocalFocusManager.current
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
+    val authSuccess by viewModel.authSuccess.collectAsStateWithLifecycle()
+    var successMessage by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    LaunchedEffect(authSuccess) {
+        if (authSuccess) {
+            successMessage = "Password reset email sent successfully."
+            viewModel.clearAuthState()
+        }
+    }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    val canResetPassword = email.isNotBlank()
-
+    val canResetPassword = email.isNotBlank() && !isLoading
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -170,7 +189,24 @@ fun ForgotPasswordScreen(
                 }
             )
         )
-
+        errorMessage?.let { message ->
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = message,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Light,
+                color = Color(0xFFFF8A8A)
+            )
+        }
+        successMessage?.let { message ->
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = message,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Light,
+                color = Color(0xFF9ED6A8)
+            )
+        }
         Spacer(modifier = Modifier.height(40.dp))
 
         Box(
@@ -189,16 +225,24 @@ fun ForgotPasswordScreen(
                 .clickable(enabled = canResetPassword) {
                     keyboardController?.hide()
                     focusManager.clearFocus()
-                    onResetPasswordClick(email.trim())
+                    viewModel.sendPasswordResetEmail(email.trim())
                 },
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = "Reset Password",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color.White
-            )
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(21.dp),
+                    color = Color.White,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text(
+                    text = "Reset Password",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.White
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(32.dp))

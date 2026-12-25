@@ -29,12 +29,14 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,13 +55,18 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.lyra.ui.screens.auth.AuthViewModel
 
 
 @Composable
 fun RegisterScreen(
     onBackClick: () -> Unit,
-    onRegisterClick: (String, String, String) -> Unit,
-    onSignInClick: () -> Unit
+    //onRegisterClick: (String, String, String) -> Unit,
+    onSignInClick: () -> Unit,
+    onRegisterSuccess: () -> Unit,
+    viewModel: AuthViewModel = hiltViewModel()
 ) {
     var fullName by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
@@ -74,7 +81,16 @@ fun RegisterScreen(
     val lavender = Color(0xFFB99ACD)
     val fieldBackground = Color(0xFF19141F)
     val fieldBorder = Color(0xFF493A54)
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
+    val authSuccess by viewModel.authSuccess.collectAsStateWithLifecycle()
 
+    LaunchedEffect(authSuccess) {
+        if (authSuccess) {
+            viewModel.clearAuthState()
+            onRegisterSuccess()
+        }
+    }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -83,8 +99,8 @@ fun RegisterScreen(
             email.isNotBlank() &&
             password.isNotBlank() &&
             confirmPassword.isNotBlank() &&
-            passwordsMatch
-
+            passwordsMatch &&
+            !isLoading
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -363,6 +379,15 @@ fun RegisterScreen(
                 color = Color(0xFFE58B9B)
             )
         }
+        errorMessage?.let { message ->
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = message,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Light,
+                color = Color(0xFFFF8A8A)
+            )
+        }
 
         Spacer(modifier = Modifier.height(36.dp))
 
@@ -383,20 +408,24 @@ fun RegisterScreen(
                 .clickable(enabled = canRegister) {
                     keyboardController?.hide()
                     focusManager.clearFocus()
-                    onRegisterClick(
-                        fullName.trim(),
-                        email.trim(),
-                        password
-                    )
+                    viewModel.register(fullName.trim(), email.trim(), password)
                 },
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = "Create Account",
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                color = Color.White
-            )
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(21.dp),
+                    color = Color.White,
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Text(
+                    text = "Create Account",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.White
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(36.dp))

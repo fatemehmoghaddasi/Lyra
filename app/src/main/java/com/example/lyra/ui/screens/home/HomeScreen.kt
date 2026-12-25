@@ -24,6 +24,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,16 +36,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,6 +55,8 @@ import com.example.lyra.R
 import com.example.lyra.ui.screens.artist.ArtistViewModel
 import com.example.lyra.ui.screens.player.PlayerViewModel
 import com.example.lyra.ui.screens.playlist.PlaylistViewModel
+import com.google.firebase.auth.FirebaseAuth
+import java.time.LocalTime
 
 
 @SuppressLint("DiscouragedApi")
@@ -66,6 +67,8 @@ fun HomeScreen(
     onSeeAllArtistsClick: () -> Unit,
     onSeeAllRecentlyPlayedClick: () -> Unit,
     onPlaylistClick: (Int) -> Unit,
+    onProfileClick: () -> Unit = {},
+    onSearchClick: () -> Unit = {},
     artistViewModel: ArtistViewModel = hiltViewModel(),
     playerViewModel: PlayerViewModel = hiltViewModel()
 ) {
@@ -77,6 +80,21 @@ fun HomeScreen(
 
     val context = LocalContext.current
     val resources = LocalResources.current
+
+    val currentUser = remember { FirebaseAuth.getInstance().currentUser }
+
+    val userName = currentUser?.displayName
+        ?.takeIf { it.isNotBlank() }
+        ?: "User"
+
+    val profileImageUrl = currentUser?.photoUrl
+
+    val greeting = when (LocalTime.now().hour) {
+        in 5..11 -> "Good Morning,"
+        in 12..16 -> "Good Afternoon,"
+        in 17..20 -> "Good Evening,"
+        else -> "Good Night,"
+    }
 
     Box(
         modifier = Modifier
@@ -155,28 +173,100 @@ fun HomeScreen(
                 .padding(bottom = 210.dp)
         ) {
 
-            // Lyra Logo
+            // Home Header
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 36.dp),
+                    .padding(horizontal = 20.dp, vertical = 28.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Lyra",
-                    fontSize = 42.sp,
-                    fontFamily = FontFamily.Cursive,
-                    fontWeight = FontWeight.Normal,
-                    color = Color(0xFFE8E0ED),
-                    style = TextStyle(
-                        shadow = Shadow(
-                            color = Color(0x668F6BAE),
-                            offset = Offset.Zero,
-                            blurRadius = 16f
+
+                // Profile Avatar
+
+                Box(
+                    modifier = Modifier
+                        .size(54.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF493451))
+                        .border(
+                            width = 1.dp,
+                            color = Color(0x558F75A8),
+                            shape = CircleShape
                         )
+                        .clickable {
+                            onProfileClick()
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (profileImageUrl != null) {
+                        AsyncImage(
+                            model = profileImageUrl,
+                            contentDescription = "Profile",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Text(
+                            text = userName.firstOrNull()?.uppercase() ?: "U",
+                            fontSize = 23.sp,
+                            fontWeight = FontWeight.Normal,
+                            color = Color(0xFFF0EAF4)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
+                // Greeting and User Name
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = greeting,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Normal,
+                        color = Color(0xFFAAA0B2)
                     )
-                )
+
+                    Spacer(modifier = Modifier.height(3.dp))
+
+                    Text(
+                        text = userName,
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFFE8E0ED),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                // Glassmorphism Search Button
+
+                Box(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.07f))
+                        .border(
+                            width = 1.dp,
+                            color = Color.White.copy(alpha = 0.13f),
+                            shape = CircleShape
+                        )
+                        .clickable {
+                            onSearchClick()
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Search,
+                        contentDescription = "Search",
+                        tint = Color(0xFFE8E0ED),
+                        modifier = Modifier.size(23.dp)
+                    )
+                }
             }
 
             // Artists Header
@@ -421,8 +511,3 @@ fun HomeScreen(
         }
     }
 }
-
-
-
-
-

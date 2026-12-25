@@ -27,12 +27,14 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -52,14 +54,19 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.lyra.ui.screens.auth.AuthViewModel
 
 
 @Composable
 fun LoginScreen(
     onBackClick: () -> Unit,
-    onSignInClick: (String, String) -> Unit,
     onForgotPasswordClick: () -> Unit,
-    onCreateAccountClick: () -> Unit
+    onCreateAccountClick: () -> Unit,
+    isLoading: Boolean = false,
+    onLoginSuccess: () -> Unit,
+    viewModel: AuthViewModel = hiltViewModel()
 ) {
 
     var email by rememberSaveable { mutableStateOf("") }
@@ -75,8 +82,19 @@ fun LoginScreen(
     val fieldBackground = Color(0xFF19141F)
     val fieldBorder = Color(0xFF493A54)
 
-    val canSubmit = email.isNotBlank() && password.isNotBlank()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
+    val authSuccess by viewModel.authSuccess.collectAsStateWithLifecycle()
 
+    LaunchedEffect(authSuccess) {
+        if (authSuccess) {
+            viewModel.clearAuthState()
+            onLoginSuccess()
+        }
+    }
+    val canSubmit = email.isNotBlank() &&
+            password.isNotBlank() &&
+            !isLoading
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -261,6 +279,16 @@ fun LoginScreen(
                     )
                 }
             )
+            errorMessage?.let { message ->
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = message,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Light,
+                    color = Color(0xFFFF8A8A)
+                )
+            }
 
             // Forgot password
             Box(
@@ -308,16 +336,24 @@ fun LoginScreen(
                     .clickable(enabled = canSubmit) {
                         keyboardController?.hide()
                         focusManager.clearFocus()
-                        onSignInClick(email.trim(), password)
+                        viewModel.login(email.trim(), password)
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "Sign In",
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.White
-                )
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(21.dp),
+                        color = Color.White,
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(
+                        text = "Sign In",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color.White
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(40.dp))

@@ -7,22 +7,27 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.example.lyra.ui.screens.AccountScreen
 import com.example.lyra.ui.screens.ArtistScreen
-import com.example.lyra.ui.screens.AuthChoiceScreen
 import com.example.lyra.ui.screens.FavoriteScreen
 import com.example.lyra.ui.screens.ForgotPasswordScreen
 import com.example.lyra.ui.screens.LoginScreen
 import com.example.lyra.ui.screens.PlaylistDetailScreen
+import com.example.lyra.ui.screens.ProfileScreen
 import com.example.lyra.ui.screens.RecentlyPlayedScreen
 import com.example.lyra.ui.screens.RegisterScreen
+import com.example.lyra.ui.screens.SettingsScreen
 import com.example.lyra.ui.screens.SplashScreen
 import com.example.lyra.ui.screens.WelcomeScreen
 import com.example.lyra.ui.screens.artist.ArtistDetailScreen
+import com.example.lyra.ui.screens.auth.AuthChoiceScreen
+import com.example.lyra.ui.screens.editprofile.EditProfileScreen
 import com.example.lyra.ui.screens.home.HomeScreen
 import com.example.lyra.ui.screens.library.LibraryScreen
 import com.example.lyra.ui.screens.player.PlayerScreen
 import com.example.lyra.ui.screens.player.PlayerViewModel
 import com.example.lyra.ui.screens.playlist.PlaylistScreen
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.serialization.Serializable
 
 @Composable
@@ -39,7 +44,6 @@ fun LyraNavHost(
         modifier = modifier
 
     ) {
-        composable<SplashRoute> {
             /*  val permission = remember {
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                       Manifest.permission.READ_MEDIA_AUDIO
@@ -57,17 +61,29 @@ fun LyraNavHost(
                       }
                   }
               }*/
+        composable<SplashRoute> {
             SplashScreen(
-                onSplashFinished = {
-                    //permissionLauncher.launch(permission)
-                    navController.navigate(WelcomeRoute) {
-                        popUpTo<SplashRoute> {
-                            inclusive = true
+                onSplashFinished = { isLoggedIn ->
+
+                    if (isLoggedIn) {
+                        navController.navigate(HomeRoute) {
+                            popUpTo<SplashRoute> {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
+                        }
+                    } else {
+                        navController.navigate(WelcomeRoute) {
+                            popUpTo<SplashRoute> {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
                         }
                     }
                 }
             )
         }
+
         composable<WelcomeRoute> {
 
             WelcomeScreen(
@@ -102,14 +118,22 @@ fun LyraNavHost(
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onSignInClick = { email, password ->
-                    navController.navigate(LoginRoute)
-                },
+                //   onSignInClick = { _, _ ->},
+                // navController.navigate(LoginRoute)
+
                 onForgotPasswordClick = {
                     navController.navigate(ForgotPasswordRoute)
                 },
                 onCreateAccountClick = {
                     navController.navigate(RegisterRoute)
+                },
+                onLoginSuccess = {
+                    navController.navigate(HomeRoute) {
+                        popUpTo<AuthChoiceRoute> {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
                 }
             )
         }
@@ -118,12 +142,17 @@ fun LyraNavHost(
                 onBackClick = {
                     navController.popBackStack()
                 },
-                onRegisterClick = { fullName, email, password ->
-                    // Registration will be implemented later
-                },
                 onSignInClick = {
                     navController.navigate(LoginRoute) {
                         popUpTo<RegisterRoute> {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                },
+                onRegisterSuccess = {
+                    navController.navigate(HomeRoute) {
+                        popUpTo<AuthChoiceRoute> {
                             inclusive = true
                         }
                         launchSingleTop = true
@@ -135,10 +164,8 @@ fun LyraNavHost(
             ForgotPasswordScreen(
                 onBackClick = {
                     navController.popBackStack()
-                },
-                onResetPasswordClick = { email ->
-                    // Password reset will be implemented later
                 }
+
             )
         }
 
@@ -158,6 +185,72 @@ fun LyraNavHost(
                 },
                 onPlaylistClick = { playlistId ->
                     navController.navigate(PlaylistDetailRoute(playlistId))
+                },
+                onProfileClick = {
+                    navController.navigate(SettingsRoute)
+                },
+            )
+        }
+        composable<SettingsRoute> {
+            SettingsScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onProfileClick = {
+                    navController.navigate(ProfileRoute)
+                },
+                onAccountClick = {
+                    navController.navigate(AccountRoute)
+                },
+                onAboutLyraClick = {
+                    navController.navigate(AboutLyraRoute)
+                },
+                onLogoutClick = {
+                    FirebaseAuth.getInstance().signOut()
+
+                    navController.navigate(WelcomeRoute) {
+                        popUpTo<HomeRoute> {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+        composable<ProfileRoute> {
+            ProfileScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onSettingsClick = {
+                    navController.popBackStack()
+                },
+                onPlaylistClick = { playlistId ->
+                    navController.navigate(
+                        PlaylistDetailRoute(playlistId)
+                    )
+                }
+            )
+        }
+        composable<AccountRoute> {
+            AccountScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onEditProfileClick = {
+                    navController.navigate(EditProfileRoute)
+                },
+                onAboutLyraClick = {},
+                onLogoutClick = {}
+            )
+        }
+        composable<EditProfileRoute> {
+            EditProfileScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onSaveClick = {
+                    navController.popBackStack()
                 }
             )
         }
@@ -318,4 +411,18 @@ data class PlaylistDetailRoute(
     val playlistId: Int
 )
 
+@Serializable
+data object SettingsRoute
+
+@Serializable
+data object AccountRoute
+
+@Serializable
+data object ProfileRoute
+
+@Serializable
+data object EditProfileRoute
+
+@Serializable
+data object AboutLyraRoute
 

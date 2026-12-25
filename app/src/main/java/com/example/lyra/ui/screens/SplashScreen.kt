@@ -25,15 +25,20 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.lyra.ui.screens.auth.AuthViewModel
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
 
 @Composable
 fun SplashScreen(
-    onSplashFinished: () -> Unit
+    onSplashFinished: (Boolean) -> Unit,
+    viewModel: AuthViewModel = hiltViewModel()
 ) {
-    var displayedText by remember { mutableStateOf("") }
+    var displayedText by remember {
+        mutableStateOf("")
+    }
 
     LaunchedEffect(Unit) {
         val text = "Lyra"
@@ -44,7 +49,8 @@ fun SplashScreen(
         }
 
         delay(1780L.milliseconds)
-        onSplashFinished()
+
+        onSplashFinished(viewModel.isUserLoggedIn())
     }
 
     Box(
@@ -97,5 +103,3 @@ fun SplashScreen(
         }
     }
 }
-
-
